@@ -84,6 +84,7 @@ SETTINGS = {
     },
     "twitter": {
         "socialFocus_twitter_feed_hide_home_timeline_for_you": True,
+        "socialFocus_twitter_feed_hide_home_timeline_following": True,
         "socialFocus_twitter_feed_hide_button_timeline_settings": True,
         "socialFocus_twitter_feed_hide_show_new_post_button": True,
         "socialFocus_twitter_hide_post_profile_pictures": True,
