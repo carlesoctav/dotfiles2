@@ -2,16 +2,16 @@
 set -e
 
 # zenmode2.sh:
-# 1. Force-installs required extensions via Flatpak Enterprise Policy (no website/about blocks).
+# 1. Force-installs required extensions via native Zen Enterprise Policy (~/.local/share/zen/distribution/policies.json).
 # 2. Injects comprehensive SocialFocus anti-distraction settings (YouTube, Twitter/X, Reddit, Twitch, LinkedIn)
 #    directly into its IndexedDB database.
 # 3. Permanently locks the SocialFocus UI with an unrecoverable random token and disables resets.
 #
 # Note: Zen MUST be closed before running this script so IndexedDB can be safely updated.
 
-! pgrep -f '^/app/zen/zen --name' >/dev/null 2>&1 || { echo "Error: Close Zen completely first!"; exit 1; }
+! pgrep -f '/zen/zen' >/dev/null 2>&1 || { echo "Error: Close Zen completely first!"; exit 1; }
 
-POLICY_DIR="$HOME/.local/share/flatpak/extension/app.zen_browser.zen.systemconfig/x86_64/stable/policies"
+POLICY_DIR="$HOME/.local/share/zen/distribution"
 POLICY_FILE="$POLICY_DIR/policies.json"
 AMO="https://addons.mozilla.org/firefox/downloads/latest"
 
@@ -37,9 +37,23 @@ sudo chattr +i "$POLICY_FILE" 2>/dev/null || true
 echo "[✓] Zen extension policies written and locked."
 
 python3 - <<'EOF'
-import glob, json, os, re, secrets, shutil, sqlite3, struct
+import configparser, glob, json, os, re, secrets, shutil, sqlite3, struct
 
-PROFILE = os.path.expanduser("~/.var/app/app.zen_browser.zen/.zen/0b1mhmxk.Default (release)")
+def find_zen_profile():
+    zen_dir = os.path.expanduser("~/.config/zen")
+    installs = os.path.join(zen_dir, "installs.ini")
+    if os.path.exists(installs):
+        cp = configparser.ConfigParser()
+        cp.read(installs)
+        for sec in cp.sections():
+            if "Default" in cp[sec]:
+                return os.path.join(zen_dir, cp[sec]["Default"])
+    matches = glob.glob(os.path.join(zen_dir, "*.Default (release)"))
+    if matches:
+        return matches[0]
+    raise RuntimeError(f"Could not locate Zen profile under {zen_dir}")
+
+PROFILE = find_zen_profile()
 EXTENSION_ID = "{26b4f076-089c-4c69-8497-44b7e5c9faef}"
 
 SETTINGS = {

@@ -6,12 +6,26 @@ set -e
 # that is never printed or stored anywhere. Restart Zen afterwards.
 # Backup of the original database is kept in ~/.cache/social_focus/.
 
-! pgrep -f '^/app/zen/zen --name' || { echo "Close Zen first"; exit 1; }
+! pgrep -f '/zen/zen' >/dev/null 2>&1 || { echo "Close Zen first"; exit 1; }
 
 python3 - <<'EOF'
-import glob, json, re, secrets, shutil, sqlite3, struct, os
+import configparser, glob, json, re, secrets, shutil, sqlite3, struct, os
 
-PROFILE = os.path.expanduser("~/.var/app/app.zen_browser.zen/.zen/0b1mhmxk.Default (release)")
+def find_zen_profile():
+    zen_dir = os.path.expanduser("~/.config/zen")
+    installs = os.path.join(zen_dir, "installs.ini")
+    if os.path.exists(installs):
+        cp = configparser.ConfigParser()
+        cp.read(installs)
+        for sec in cp.sections():
+            if "Default" in cp[sec]:
+                return os.path.join(zen_dir, cp[sec]["Default"])
+    matches = glob.glob(os.path.join(zen_dir, "*.Default (release)"))
+    if matches:
+        return matches[0]
+    raise RuntimeError(f"Could not locate Zen profile under {zen_dir}")
+
+PROFILE = find_zen_profile()
 EXTENSION_ID = "{26b4f076-089c-4c69-8497-44b7e5c9faef}"
 
 LINKEDIN_HIDE = [

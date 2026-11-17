@@ -1,11 +1,11 @@
 #!/bin/bash
 set -e
 
-# Force-install (undeletable) extensions in the Zen flatpak and lock the policy file with chattr +i.
+# Force-install (undeletable) extensions in native Zen (~/.local/share/zen) and lock the policy file with chattr +i.
 # To edit again: sudo chattr -i "$POLICY_FILE".
 # Restart Zen afterwards and check about:policies.
 
-POLICY_DIR="$HOME/.local/share/flatpak/extension/app.zen_browser.zen.systemconfig/x86_64/stable/policies"
+POLICY_DIR="$HOME/.local/share/zen/distribution"
 POLICY_FILE="$POLICY_DIR/policies.json"
 AMO="https://addons.mozilla.org/firefox/downloads/latest"
 

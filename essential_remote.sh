@@ -3,6 +3,8 @@ set -e
 
 # main machine fedora
 sudo dnf install -y git tmux stow neovim alacritty ghostty ripgrep fzf jq unzip gh tree-sitter-cli gcc gcc-c++ make
+sudo dnf install -y fedora-workstation-repositories
+sudo dnf install -y --enablerepo=google-chrome google-chrome-stable
 
 
 git config --global user.email "carlesoctavianus@tuta.io" 

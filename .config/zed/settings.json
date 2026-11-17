@@ -172,6 +172,17 @@
       "host": "colab-shell",
       "args": [],
       "projects": []
+    },
+    {
+      "host": "cloud",
+      "args": [],
+      "projects": [
+        {
+          "paths": [
+            "/home/carlesoctav/personal/autoresearch-gemma4"
+          ]
+        }
+      ]
     }
   ],
   "colorize_brackets": true,

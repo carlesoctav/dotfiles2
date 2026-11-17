@@ -185,3 +185,6 @@ if [ -f '/home/carlesoctav/dotfiles2/fedora-tasks/google-cloud-sdk/completion.ba
 export SSL_CERT_FILE=/etc/ssl/certs/ca-bundle.crt
 export REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-bundle.crt
 
+
+# Antigravity CLI plugin binaries (e.g. gmail)
+export PATH="$HOME/.gemini/antigravity-cli/bin:$PATH"
