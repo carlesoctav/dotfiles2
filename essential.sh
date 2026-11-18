@@ -9,6 +9,14 @@ sudo dnf install -y git tmux stow neovim alacritty ghostty ripgrep fzf jq unzip 
 sudo dnf install -y fedora-workstation-repositories
 sudo dnf install -y --enablerepo=google-chrome google-chrome-stable
 
+# Full media codecs (H.264/HEVC/VA-API) for native browsers
+if ! rpm -q rpmfusion-free-release >/dev/null 2>&1; then
+  sudo dnf install -y \
+    "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm" \
+    "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm"
+fi
+sudo dnf install -y --allowerasing ffmpeg mesa-va-drivers-freeworld openh264 mozilla-openh264
+
 # Zen Browser (native tarball, no flatpak)
 mkdir -p "$HOME/.local/share" "$HOME/.local/bin" "$HOME/.local/share/applications"
 rm -rf "$HOME/.local/share/zen"
