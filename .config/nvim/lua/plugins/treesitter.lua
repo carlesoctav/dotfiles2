@@ -55,6 +55,12 @@ return {
 			vim.keymap.set({ "n", "x", "o" }, "[j", function()
 				move.goto_previous_start("@cell.marker", "textobjects")
 			end)
+			vim.keymap.set({ "n", "x", "o" }, "]1", function()
+				move.goto_next_start("@cell.marker", "textobjects")
+			end)
+			vim.keymap.set({ "n", "x", "o" }, "[1", function()
+				move.goto_previous_start("@cell.marker", "textobjects")
+			end)
 		end,
 	},
 }

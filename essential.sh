@@ -51,7 +51,6 @@ Name=Open the Profile Manager
 Exec=$HOME/.local/share/zen/zen --ProfileManager
 EOF
 
-
 git config --global user.email "carlesoctavianus@tuta.io" 
 git config --global user.name "carlesoctav"               
 git config --global push.recurseSubmodules on-demand
@@ -71,6 +70,7 @@ curl https://install.duckdb.org | bash
 
 
 ./zenmode.sh
+./sioyek.sh
 
 
 

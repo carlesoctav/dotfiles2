@@ -1,0 +1,130 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+INSTANCE_NAME="cloud"
+ZONE="asia-southeast2-a"
+PROJECT="helpful-kingdom-509908-c3"
+SSH_CONFIG="$HOME/.ssh/config"
+
+update_ssh_config() {
+    local ip="$1"
+    python3 -c "
+import os, re
+path = os.path.expanduser('$SSH_CONFIG')
+with open(path, 'r') as f:
+    text = f.read()
+pattern = r'(Host\s+$INSTANCE_NAME\b[\s\S]*?HostName\s+)[0-9\.]+'
+new_text, n = re.subn(pattern, rf'\g<1>$ip', text, count=1)
+if n > 0:
+    with open(path, 'w') as f:
+        f.write(new_text)
+"
+    ssh-keygen -R "$ip" >/dev/null 2>&1 || true
+}
+
+get_instance_info() {
+    gcloud compute instances describe "$INSTANCE_NAME" \
+        --zone="$ZONE" \
+        --project="$PROJECT" \
+        --format="value(status,networkInterfaces[0].accessConfigs[0].natIP)" 2>/dev/null || echo "UNKNOWN"
+}
+
+start_vm() {
+    local info status ip
+    info=$(get_instance_info)
+    status=$(awk '{print $1}' <<< "$info")
+
+    if [ "$status" = "RUNNING" ]; then
+        ip=$(awk '{print $2}' <<< "$info")
+        echo "VM '$INSTANCE_NAME' is already RUNNING (IP: $ip)"
+        update_ssh_config "$ip"
+        return 0
+    fi
+
+    echo "Starting VM '$INSTANCE_NAME' in zone '$ZONE'..."
+    gcloud compute instances start "$INSTANCE_NAME" --zone="$ZONE" --project="$PROJECT"
+
+    info=$(get_instance_info)
+    status=$(awk '{print $1}' <<< "$info")
+    ip=$(awk '{print $2}' <<< "$info")
+
+    if [ -n "$ip" ]; then
+        echo "Updating SSH config with new IP: $ip..."
+        update_ssh_config "$ip"
+    fi
+
+    echo "VM '$INSTANCE_NAME' is $status (IP: $ip)."
+    echo "Ready! Connect with: ssh $INSTANCE_NAME"
+}
+
+stop_vm() {
+    local info status
+    info=$(get_instance_info)
+    status=$(awk '{print $1}' <<< "$info")
+
+    if [ "$status" = "TERMINATED" ] || [ "$status" = "STOPPED" ]; then
+        echo "VM '$INSTANCE_NAME' is already stopped ($status)."
+        return 0
+    fi
+
+    echo "Stopping VM '$INSTANCE_NAME'..."
+    gcloud compute instances stop "$INSTANCE_NAME" --zone="$ZONE" --project="$PROJECT"
+    echo "VM '$INSTANCE_NAME' has been stopped."
+}
+
+status_vm() {
+    local info status ip
+    info=$(get_instance_info)
+    status=$(awk '{print $1}' <<< "$info")
+    ip=$(awk '{print $2}' <<< "$info")
+
+    echo "VM:       $INSTANCE_NAME"
+    echo "Zone:     $ZONE"
+    echo "Project:  $PROJECT"
+    echo "Status:   $status"
+    if [ -n "$ip" ]; then
+        echo "IP:       $ip"
+    fi
+}
+
+toggle_vm() {
+    local info status
+    info=$(get_instance_info)
+    status=$(awk '{print $1}' <<< "$info")
+
+    if [ "$status" = "RUNNING" ]; then
+        stop_vm
+    else
+        start_vm
+    fi
+}
+
+ACTION="${1:-status}"
+shift || true
+
+case "$ACTION" in
+    start)
+        start_vm
+        ;;
+    stop)
+        stop_vm
+        ;;
+    status)
+        status_vm
+        ;;
+    toggle)
+        toggle_vm
+        ;;
+    ssh)
+        info=$(get_instance_info)
+        status=$(awk '{print $1}' <<< "$info")
+        if [ "$status" != "RUNNING" ]; then
+            start_vm
+        fi
+        exec ssh "$INSTANCE_NAME" "$@"
+        ;;
+    *)
+        echo "Usage: $(basename "$0") {start|stop|status|toggle|ssh} [ssh-args...]"
+        exit 1
+        ;;
+esac

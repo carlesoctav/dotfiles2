@@ -115,9 +115,10 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		-- native LSP completion
 		local client = vim.lsp.get_client_by_id(event.data.client_id)
 		if client and client:supports_method("textDocument/completion") then
-			vim.lsp.completion.enable(true, client.id, event.buf, { autotrigger = false })
+			vim.lsp.completion.enable(true, client.id, event.buf, { autotrigger = true })
 		end
 		vim.keymap.set('i', '<C-Space>', vim.lsp.completion.get, { buffer = event.buf })
+		vim.keymap.set('i', '<C-@>', vim.lsp.completion.get, { buffer = event.buf })
 	end,
 })
 
@@ -129,6 +130,12 @@ vim.api.nvim_create_autocmd('LspDetach', {
 		-- vim.api.nvim_clear_autocmds { group = 'kickstart-lsp-highlight', buffer = event2.buf }
 	end,
 })
+
+local yaml_schemas = require("schemastore").yaml.schemas()
+vim.list_extend(
+	yaml_schemas["https://raw.githubusercontent.com/compose-spec/compose-go/master/schema/compose-spec.json"],
+	{ "**/*.compose.yml", "**/*.compose.yaml" }
+)
 
 local servers = {
 	-- pyrefly = {
@@ -144,6 +151,17 @@ local servers = {
 		}
 	},
 	ruff = {},
+	yamlls = {
+		settings = {
+			yaml = {
+				schemaStore = {
+					enable = false,
+					url = "",
+				},
+				schemas = yaml_schemas,
+			},
+		},
+	},
 	lua_ls = {
 		settings = {
 			Lua = {

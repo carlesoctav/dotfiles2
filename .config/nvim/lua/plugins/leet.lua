@@ -8,6 +8,7 @@ return {
 		dir = "/home/carlesoctav/personal/leetcode.nvim",
 		name = "leetcode.nvim",
 		cmd = "Leet",
+		lazy = vim.fn.argc(-1) ~= 1 or vim.fn.argv(0, -1) ~= "leetcode.nvim",
 		dependencies = leet_deps,
 		opts = {
 			lang = "python3",
@@ -37,6 +38,7 @@ return {
 		dir = "/home/carlesoctav/personal/leetgpu",
 		name = "leetgpu.nvim",
 		cmd = "LeetGpu",
+		lazy = vim.fn.argc(-1) ~= 1 or (vim.fn.argv(0, -1) ~= "leetgpu" and vim.fn.argv(0, -1) ~= "leetgpu.nvim"),
 		dependencies = leet_deps,
 		opts = {
 			lang = "jax",

@@ -13,6 +13,7 @@ local ensure_installed = {
 	"go",
 	"markdown",
 	"markdown_inline",
+	"http",
 }
 
 require("nvim-treesitter").setup({

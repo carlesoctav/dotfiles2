@@ -1,7 +1,6 @@
 return {
 	{
 		"lewis6991/gitsigns.nvim",
-		event = { "BufReadPre", "BufNewFile" },
 		config = function(opts)
 			require('gitsigns').setup({
 				sign_priority = 100,
@@ -65,10 +64,7 @@ return {
 		end
 	},
 
-	{
-		"tpope/vim-fugitive",
-		cmd = { "G", "Git", "Gdiffsplit", "Gvdiffsplit", "Gread", "Gwrite", "Ggrep", "GMove", "GDelete", "GBrowse" },
-	},
+	"tpope/vim-fugitive",
 
     -- co — choose ours
     -- ct — choose theirs
@@ -76,6 +72,6 @@ return {
     -- c0 — choose none
     -- ]x — move to previous conflict
     -- [x — move to next conflict
-	{'akinsho/git-conflict.nvim', version = "*", event = { "BufReadPre", "BufNewFile" }, config = true}
+	{'akinsho/git-conflict.nvim', version = "*", config = true}
 
 }

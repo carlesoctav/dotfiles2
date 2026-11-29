@@ -162,7 +162,7 @@ return {
     },
     {
         "goerz/jupytext.nvim",
-        event = { "BufReadPre *.ipynb", "BufNewFile *.ipynb" },
+        lazy = false,
         version = "0.2.0",
         opts = {
             format = "py:percent",

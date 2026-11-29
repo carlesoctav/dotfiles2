@@ -20,8 +20,7 @@ cat > "$POLICY_FILE" <<EOF
       "tab-stash@condordes.net": {"installation_mode": "force_installed", "install_url": "$AMO/tab-stash/latest.xpi"},
       "{446900e4-71c2-419f-a6a7-df9c091e268b}": {"installation_mode": "force_installed", "install_url": "$AMO/bitwarden-password-manager/latest.xpi"},
       "uBlock0@raymondhill.net": {"installation_mode": "force_installed", "install_url": "$AMO/ublock-origin/latest.xpi"},
-      "{74e326aa-c645-4495-9287-b6febc5565a7}": {"installation_mode": "force_installed", "install_url": "$AMO/competitive-companion/latest.xpi"},
-      "contact@alphaxiv.org": {"installation_mode": "force_installed", "install_url": "$AMO/alphaxiv/latest.xpi"}
+      "{74e326aa-c645-4495-9287-b6febc5565a7}": {"installation_mode": "force_installed", "install_url": "$AMO/competitive-companion/latest.xpi"}
     }
   }
 }

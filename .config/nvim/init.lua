@@ -45,6 +45,9 @@ else
 		spec = {
 			{ import = "plugins" },
 		},
+		rocks = {
+			enabled = false,
+		},
 		performance = {
 			rtp = {
 				disabled_plugins = {
