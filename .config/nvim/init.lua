@@ -2,6 +2,7 @@
 require("options")
 require("remap")
 require("comment")
+require("bigfile")
 
 -- python host for jupyter tools (ipykernel, jupytext, etc.)
 vim.g.python3_host_prog = vim.fn.expand("~/.config/nvim/.venv/bin/python")

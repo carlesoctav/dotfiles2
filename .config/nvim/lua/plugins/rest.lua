@@ -1,15 +1,16 @@
 return {
 	{
-		"rest-nvim/rest.nvim",
-		ft = "http",
-		dependencies = {
-			"nvim-treesitter/nvim-treesitter",
-			"nvim-neotest/nvim-nio",
-			"j-hui/fidget.nvim",
+		"mistweaverco/kulala.nvim",
+		ft = { "http", "rest" },
+		keys = {
+			{ "<leader>rs", desc = "Send request" },
+			{ "<leader>ra", desc = "Send all requests" },
+			{ "<leader>rb", desc = "Open scratchpad" },
 		},
-		init = function()
-			local rocks_share = vim.fn.stdpath("data") .. "/rest-rocks/share/lua/5.4"
-			package.path = package.path .. ";" .. rocks_share .. "/?.lua;" .. rocks_share .. "/?/init.lua"
-		end,
+		opts = {
+			global_keymaps = true,
+			global_keymaps_prefix = "<leader>r",
+			kulala_keymaps_prefix = "",
+		},
 	},
 }

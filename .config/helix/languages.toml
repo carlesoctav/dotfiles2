@@ -1,0 +1,47 @@
+# Language servers & formatters mirroring Neovim (~/.config/nvim/lua/plugins_conf/lsp.lua)
+# Reuses Mason-installed LSP binaries from ~/.local/share/nvim/mason/bin
+
+[language-server.ty]
+command = "/home/carlesoctav/.local/share/nvim/mason/bin/ty"
+args = ["server"]
+
+[language-server.ty.config]
+ty = { diagnosticMode = "off" }
+
+[language-server.ruff]
+command = "/home/carlesoctav/.local/share/nvim/mason/bin/ruff"
+args = ["server"]
+
+[language-server.lua-language-server]
+command = "/home/carlesoctav/.local/share/nvim/mason/bin/lua-language-server"
+
+[language-server.lua-language-server.config.Lua]
+runtime = { version = "LuaJIT" }
+workspace = { checkThirdParty = false }
+
+[language-server.yaml-language-server]
+command = "/home/carlesoctav/.local/share/nvim/mason/bin/yaml-language-server"
+args = ["--stdio"]
+
+[language-server.gopls]
+command = "/home/carlesoctav/.local/share/nvim/mason/bin/gopls"
+
+[[language]]
+name = "python"
+indent = { tab-width = 4, unit = "    " }
+language-servers = ["ty", "ruff"]
+formatter = { command = "/home/carlesoctav/.local/share/nvim/mason/bin/ruff", args = ["format", "-"] }
+auto-format = false
+
+[[language]]
+name = "lua"
+indent = { tab-width = 4, unit = "    " }
+language-servers = ["lua-language-server"]
+
+[[language]]
+name = "yaml"
+language-servers = ["yaml-language-server"]
+
+[[language]]
+name = "go"
+language-servers = ["gopls"]

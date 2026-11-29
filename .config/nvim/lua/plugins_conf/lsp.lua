@@ -112,13 +112,13 @@ vim.api.nvim_create_autocmd("LspAttach", {
 
 		vim.keymap.set('i', '<C-k>', vim.lsp.buf.signature_help)
 
-		-- native LSP completion
-		local client = vim.lsp.get_client_by_id(event.data.client_id)
-		if client and client:supports_method("textDocument/completion") then
-			vim.lsp.completion.enable(true, client.id, event.buf, { autotrigger = true })
-		end
-		vim.keymap.set('i', '<C-Space>', vim.lsp.completion.get, { buffer = event.buf })
-		vim.keymap.set('i', '<C-@>', vim.lsp.completion.get, { buffer = event.buf })
+		-- native LSP completion (disabled while testing mini.completion)
+		-- local client = vim.lsp.get_client_by_id(event.data.client_id)
+		-- if client and client:supports_method("textDocument/completion") then
+		-- 	vim.lsp.completion.enable(true, client.id, event.buf, { autotrigger = true })
+		-- end
+		-- vim.keymap.set('i', '<C-Space>', vim.lsp.completion.get, { buffer = event.buf })
+		-- vim.keymap.set('i', '<C-@>', vim.lsp.completion.get, { buffer = event.buf })
 	end,
 })
 

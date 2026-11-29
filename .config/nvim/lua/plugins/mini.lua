@@ -1,7 +1,18 @@
 return {
 	{
 		"echasnovski/mini.nvim",
+		priority = 1000,
 		config = function()
+			-- Load active Base16 palette from ~/.config/themes/current/palette.json (set via `theme-set`)
+			local palette_path = vim.fn.expand("~/.config/themes/current/palette.json")
+			local ok_read, lines = pcall(vim.fn.readfile, palette_path)
+			local ok_json, palette = false, nil
+			if ok_read then
+				ok_json, palette = pcall(vim.json.decode, table.concat(lines, "\n"))
+			end
+			if ok_json and type(palette) == "table" then
+				require("mini.base16").setup({ palette = palette })
+			end
 			require("mini.extra").setup()
 			local ai = require("mini.ai")
 			ai.setup({
@@ -15,7 +26,9 @@ return {
 			})
 			require("mini.surround").setup()
 			require("mini.pairs").setup()
+			require("mini.completion").setup()
 			require("mini.statusline").setup()
+			require("mini.indentscope").setup()
 			require("mini.jump").setup()
 			local feed_pick = function(lhs)
 				local keys = vim.api.nvim_replace_termcodes(lhs, true, false, true)
@@ -68,11 +81,7 @@ return {
 			end)
 		end,
 	},
-	{
-		"LunarVim/bigfile.nvim",
-		opts = {}
-	},
-    {"tpope/vim-sleuth"},
-    {"tpope/vim-surround"}
+	{ "tpope/vim-sleuth" },
+	{ "tpope/vim-surround" },
 }
 

@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+THEMES_DIR="$HOME/.config/themes"
+PALETTES_DIR="$THEMES_DIR/palettes"
+CURRENT_DIR="$THEMES_DIR/current"
+
+name="${1:-}"
+if [ -z "$name" ]; then
+  if command -v fzf >/dev/null 2>&1; then
+    name="$(ls -1 "$PALETTES_DIR"/*.json 2>/dev/null | xargs -n1 basename | sed 's/\.json$//' | fzf --prompt="Theme > ")"
+  else
+    echo "Usage: theme-set <name>"
+    echo "Available:"
+    ls -1 "$PALETTES_DIR"/*.json 2>/dev/null | xargs -n1 basename | sed 's/\.json$//'
+    exit 1
+  fi
+fi
+
+[ -z "$name" ] && exit 0
+
+src="$PALETTES_DIR/$name.json"
+if [ ! -f "$src" ]; then
+  echo "Theme not found: $src" >&2
+  exit 1
+fi
+
+mkdir -p "$CURRENT_DIR"
+cp "$src" "$CURRENT_DIR/palette.json"
+echo "$name" > "$CURRENT_DIR/name"
+
+# Generate Ghostty theme config from Base16 JSON
+jq -r '
+  "background = \(.base00)",
+  "foreground = \(.base05)",
+  "cursor-color = \(.base05)",
+  "selection-background = \(.base02)",
+  "selection-foreground = \(.base06)",
+  "palette = 0=\(.base00)",
+  "palette = 1=\(.base08)",
+  "palette = 2=\(.base0B)",
+  "palette = 3=\(.base0A)",
+  "palette = 4=\(.base0D)",
+  "palette = 5=\(.base0E)",
+  "palette = 6=\(.base0C)",
+  "palette = 7=\(.base05)",
+  "palette = 8=\(.base03)",
+  "palette = 9=\(.base08)",
+  "palette = 10=\(.base0B)",
+  "palette = 11=\(.base0A)",
+  "palette = 12=\(.base0D)",
+  "palette = 13=\(.base0E)",
+  "palette = 14=\(.base0C)",
+  "palette = 15=\(.base07)"
+' "$src" > "$CURRENT_DIR/ghostty.conf"
+
+# Generate tmux theme config from Base16 JSON
+jq -r '
+  "set -g status-style \"bg=\(.base01),fg=\(.base05)\"",
+  "set -g message-style \"bg=\(.base02),fg=\(.base06)\"",
+  "set -g message-command-style \"bg=\(.base02),fg=\(.base06)\"",
+  "set -g mode-style \"bg=\(.base02),fg=\(.base0A)\"",
+  "set -g pane-border-style \"fg=\(.base02)\"",
+  "set -g pane-active-border-style \"fg=\(.base0D)\"",
+  "set -g window-status-style \"bg=\(.base01),fg=\(.base04)\"",
+  "set -g window-status-current-style \"bg=\(.base02),fg=\(.base0A),bold\""
+' "$src" > "$CURRENT_DIR/tmux.conf"
+
+echo "Active theme set to: $name"

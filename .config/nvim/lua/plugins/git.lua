@@ -66,12 +66,36 @@ return {
 
 	"tpope/vim-fugitive",
 
-    -- co — choose ours
-    -- ct — choose theirs
-    -- cb — choose both
-    -- c0 — choose none
-    -- ]x — move to previous conflict
-    -- [x — move to next conflict
-	{'akinsho/git-conflict.nvim', version = "*", config = true}
-
+	-- co — choose ours
+	-- ct — choose theirs
+	-- cb — choose both
+	-- c0 — choose none
+	-- [x — move to previous conflict
+	-- ]x — move to next conflict
+	{
+		"akinsho/git-conflict.nvim",
+		version = "*",
+		config = function()
+			local function clear_conflict_hl()
+				for _, group in ipairs({
+					"GitConflictCurrent",
+					"GitConflictIncoming",
+					"GitConflictAncestor",
+					"GitConflictCurrentLabel",
+					"GitConflictIncomingLabel",
+					"GitConflictAncestorLabel",
+				}) do
+					vim.api.nvim_set_hl(0, group, { bg = "NONE" })
+				end
+			end
+			require("git-conflict").setup()
+			clear_conflict_hl()
+			vim.api.nvim_create_autocmd("ColorScheme", {
+				group = vim.api.nvim_create_augroup("GitConflictNoHl", { clear = true }),
+				callback = function()
+					vim.schedule(clear_conflict_hl)
+				end,
+			})
+		end,
+	},
 }

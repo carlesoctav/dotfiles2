@@ -10,7 +10,7 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 vim.keymap.set("n", "<Esc>", "<cmd>nohlsearch<CR>")
 
 vim.keymap.set("n", "Q", "<nop>")
--- vim.keymap.set("n", "q", "<nop>") 
+vim.keymap.set("n", "q", "<nop>")
 vim.keymap.set({ 'n', 'v' }, '<Space>', '<Nop>', { silent = true })
 vim.keymap.set('t', '<Esc><Esc>', '<C-\\><C-n>')
 
