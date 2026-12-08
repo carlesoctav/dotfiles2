@@ -50,6 +50,20 @@ if [ ! -x "$ZEN_DIR/zen" ]; then
     | tar -xJ -C "$HOME/.local/share"
 fi
 
+# fx-autoconfig bootstrap & live userChrome.css hot-reload symlinks (relative, stow-compatible)
+mkdir -p "$ZEN_DIR/defaults/pref" \
+  "$HOME/.config/zen/default/chrome/utils" \
+  "$HOME/.config/zen/default/chrome/JS"
+for rel in \
+  .local/share/zen/config.js \
+  .local/share/zen/defaults/pref/config-prefs.js \
+  .config/zen/default/chrome/utils/chrome.manifest \
+  .config/zen/default/chrome/utils/boot.sys.mjs \
+  .config/zen/default/chrome/JS/userchrome-hotreload.sys.mjs; do
+  dst="$HOME/$rel"
+  ln -sfn "$(realpath --relative-to="$(dirname "$dst")" "$REPO_ROOT/$rel")" "$dst"
+done
+
 # --- 4. Matugen + Papirus-Colors + KDE Plasma plasmoids ---
 if [ ! -x /usr/local/bin/matugen ]; then
   TMP=$(mktemp -d)

@@ -32,3 +32,12 @@ output_path = "~/.cache/matugen/palette.json"
 [templates.zen]
 input_path = "~/.config/matugen/templates/zen-userChrome.css"
 output_path = "~/.config/zen/default/chrome/userChrome.css"
+
+[templates.zed]
+input_path = "~/.config/matugen/templates/zed.json"
+output_path = "~/.config/zed/themes/matugen.json"
+
+[templates.sioyek]
+input_path = "~/.config/matugen/templates/sioyek.config"
+output_path = "~/.config/sioyek/prefs_user.config"
+post_hook = "pgrep -x sioyek >/dev/null && sioyek --nofocus --execute-command reload_config || true"

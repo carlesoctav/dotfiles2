@@ -1,0 +1,711 @@
+{
+  "$schema": "https://zed.dev/schema/themes/v0.2.0.json",
+  "name": "Matugen",
+  "author": "matugen",
+  "themes": [
+    {
+      "name": "Matugen Dark",
+      "appearance": "dark",
+      "style": {
+        "border": "{{colors.outline_variant.dark.hex}}",
+        "border.variant": "{{colors.outline_variant.dark.hex}}99",
+        "border.focused": "{{colors.primary.dark.hex}}",
+        "border.selected": "{{colors.primary.dark.hex}}",
+        "border.transparent": "#00000000",
+        "border.disabled": "{{colors.outline_variant.dark.hex}}55",
+        "elevated_surface.background": "{{colors.surface_container_high.dark.hex | saturate: 30, "hsl"}}",
+        "surface.background": "{{colors.surface_container.dark.hex | saturate: 30, "hsl"}}",
+        "background": "{{colors.surface_container.dark.hex | saturate: 30, "hsl"}}",
+        "element.background": "{{colors.surface_container_high.dark.hex | saturate: 30, "hsl"}}",
+        "element.hover": "{{colors.surface_container_highest.dark.hex | saturate: 30, "hsl"}}",
+        "element.active": "{{colors.surface_container_highest.dark.hex | saturate: 30, "hsl"}}",
+        "element.selected": "{{colors.surface_container_highest.dark.hex | saturate: 30, "hsl"}}",
+        "element.disabled": "{{colors.surface_container.dark.hex | saturate: 30, "hsl"}}",
+        "drop_target.background": "{{colors.primary.dark.hex}}33",
+        "ghost_element.background": "#00000000",
+        "ghost_element.hover": "{{colors.surface_container_high.dark.hex | saturate: 30, "hsl"}}",
+        "ghost_element.active": "{{colors.surface_container_highest.dark.hex | saturate: 30, "hsl"}}",
+        "ghost_element.selected": "{{colors.surface_container_highest.dark.hex | saturate: 30, "hsl"}}",
+        "ghost_element.disabled": "{{colors.surface_container.dark.hex | saturate: 30, "hsl"}}",
+        "text": "{{colors.on_surface.dark.hex}}",
+        "text.muted": "{{colors.on_surface_variant.dark.hex}}",
+        "text.placeholder": "{{colors.outline.dark.hex}}",
+        "text.disabled": "{{colors.outline.dark.hex}}99",
+        "text.accent": "{{colors.primary.dark.hex}}",
+        "icon": "{{colors.on_surface.dark.hex}}",
+        "icon.muted": "{{colors.on_surface_variant.dark.hex}}",
+        "icon.disabled": "{{colors.outline.dark.hex}}99",
+        "icon.placeholder": "{{colors.outline.dark.hex}}",
+        "icon.accent": "{{colors.primary.dark.hex}}",
+        "status_bar.background": "{{colors.surface_container.dark.hex | saturate: 30, "hsl"}}",
+        "title_bar.background": "{{colors.surface_container.dark.hex | saturate: 30, "hsl"}}",
+        "title_bar.inactive_background": "{{colors.surface_container_low.dark.hex | saturate: 28, "hsl"}}",
+        "toolbar.background": "{{colors.surface.dark.hex | saturate: 28, "hsl"}}",
+        "tab_bar.background": "{{colors.surface_container.dark.hex | saturate: 30, "hsl"}}",
+        "tab.inactive_background": "{{colors.surface_container.dark.hex | saturate: 30, "hsl"}}",
+        "tab.active_background": "{{colors.surface_container_high.dark.hex | saturate: 30, "hsl"}}",
+        "search.match_background": "{{colors.yellow.dark.hex}}38",
+        "search.active_match_background": "{{colors.orange.dark.hex}}55",
+        "panel.background": "{{colors.surface_container.dark.hex | saturate: 30, "hsl"}}",
+        "panel.focused_border": "{{colors.primary.dark.hex}}80",
+        "pane.focused_border": "{{colors.primary.dark.hex}}80",
+        "scrollbar.thumb.background": "{{colors.outline.dark.hex}}4d",
+        "scrollbar.thumb.hover_background": "{{colors.outline.dark.hex}}88",
+        "scrollbar.thumb.active_background": "{{colors.primary.dark.hex}}aa",
+        "scrollbar.thumb.border": "#00000000",
+        "scrollbar.track.background": "#00000000",
+        "scrollbar.track.border": "{{colors.outline_variant.dark.hex}}44",
+        "editor.foreground": "{{colors.on_surface.dark.hex}}",
+        "editor.background": "{{colors.surface.dark.hex | saturate: 28, "hsl"}}",
+        "editor.gutter.background": "{{colors.surface.dark.hex | saturate: 28, "hsl"}}",
+        "editor.subheader.background": "{{colors.surface_container.dark.hex | saturate: 30, "hsl"}}",
+        "editor.active_line.background": "{{colors.surface_container_highest.dark.hex | saturate: 30, "hsl"}}66",
+        "editor.highlighted_line.background": "{{colors.surface_container_highest.dark.hex | saturate: 30, "hsl"}}99",
+        "editor.line_number": "{{colors.outline.dark.hex}}aa",
+        "editor.active_line_number": "{{colors.primary.dark.hex}}",
+        "editor.hover_line_number": "{{colors.on_surface_variant.dark.hex}}",
+        "editor.invisible": "{{colors.outline.dark.hex}}66",
+        "editor.wrap_guide": "{{colors.outline_variant.dark.hex}}55",
+        "editor.active_wrap_guide": "{{colors.outline.dark.hex}}88",
+        "editor.indent_guide": "{{colors.outline_variant.dark.hex}}55",
+        "editor.indent_guide_active": "{{colors.outline.dark.hex}}aa",
+        "editor.document_highlight.read_background": "{{colors.primary.dark.hex}}26",
+        "editor.document_highlight.write_background": "{{colors.tertiary.dark.hex}}33",
+        "editor.document_highlight.bracket_background": "{{colors.primary.dark.hex}}33",
+        "link_text.hover": "{{colors.blue.dark.hex}}",
+        "terminal.background": "{{colors.surface.dark.hex | saturate: 28, "hsl"}}",
+        "terminal.foreground": "{{colors.on_surface.dark.hex}}",
+        "terminal.bright_foreground": "{{colors.on_surface.dark.hex}}",
+        "terminal.dim_foreground": "{{colors.on_surface_variant.dark.hex}}",
+        "terminal.ansi.black": "{{colors.surface_container.dark.hex | saturate: 30, "hsl"}}",
+        "terminal.ansi.bright_black": "{{colors.outline.dark.hex}}",
+        "terminal.ansi.dim_black": "{{colors.surface_container_lowest.dark.hex | saturate: 28, "hsl"}}",
+        "terminal.ansi.red": "{{colors.red.dark.hex}}",
+        "terminal.ansi.bright_red": "{{colors.red.dark.hex | auto_lightness: 3 | saturate: 15, "hsl"}}",
+        "terminal.ansi.dim_red": "{{colors.red.dark.hex | lighten: -12}}",
+        "terminal.ansi.green": "{{colors.green.dark.hex}}",
+        "terminal.ansi.bright_green": "{{colors.green.dark.hex | auto_lightness: 3 | saturate: 15, "hsl"}}",
+        "terminal.ansi.dim_green": "{{colors.green.dark.hex | lighten: -12}}",
+        "terminal.ansi.yellow": "{{colors.yellow.dark.hex}}",
+        "terminal.ansi.bright_yellow": "{{colors.yellow.dark.hex | auto_lightness: 3 | saturate: 15, "hsl"}}",
+        "terminal.ansi.dim_yellow": "{{colors.yellow.dark.hex | lighten: -12}}",
+        "terminal.ansi.blue": "{{colors.blue.dark.hex}}",
+        "terminal.ansi.bright_blue": "{{colors.blue.dark.hex | auto_lightness: 3 | saturate: 15, "hsl"}}",
+        "terminal.ansi.dim_blue": "{{colors.blue.dark.hex | lighten: -12}}",
+        "terminal.ansi.magenta": "{{colors.magenta.dark.hex}}",
+        "terminal.ansi.bright_magenta": "{{colors.magenta.dark.hex | auto_lightness: 3 | saturate: 15, "hsl"}}",
+        "terminal.ansi.dim_magenta": "{{colors.magenta.dark.hex | lighten: -12}}",
+        "terminal.ansi.cyan": "{{colors.cyan.dark.hex}}",
+        "terminal.ansi.bright_cyan": "{{colors.cyan.dark.hex | auto_lightness: 3 | saturate: 15, "hsl"}}",
+        "terminal.ansi.dim_cyan": "{{colors.cyan.dark.hex | lighten: -12}}",
+        "terminal.ansi.white": "{{colors.on_surface_variant.dark.hex}}",
+        "terminal.ansi.bright_white": "{{colors.on_surface.dark.hex}}",
+        "terminal.ansi.dim_white": "{{colors.outline.dark.hex}}",
+        "conflict": "{{colors.orange.dark.hex}}",
+        "conflict.background": "{{colors.orange_container.dark.hex}}66",
+        "conflict.border": "{{colors.orange.dark.hex}}88",
+        "created": "{{colors.green.dark.hex}}",
+        "created.background": "{{colors.green_container.dark.hex}}55",
+        "created.border": "{{colors.green.dark.hex}}77",
+        "deleted": "{{colors.red.dark.hex}}",
+        "deleted.background": "{{colors.red_container.dark.hex}}55",
+        "deleted.border": "{{colors.red.dark.hex}}77",
+        "error": "{{colors.red.dark.hex}}",
+        "error.background": "{{colors.red_container.dark.hex}}66",
+        "error.border": "{{colors.red.dark.hex}}88",
+        "hidden": "{{colors.outline.dark.hex}}",
+        "hidden.background": "{{colors.surface_container.dark.hex | saturate: 30, "hsl"}}",
+        "hidden.border": "{{colors.outline_variant.dark.hex}}",
+        "hint": "{{colors.cyan.dark.hex}}",
+        "hint.background": "{{colors.cyan_container.dark.hex}}55",
+        "hint.border": "{{colors.cyan.dark.hex}}77",
+        "ignored": "{{colors.outline.dark.hex}}",
+        "ignored.background": "{{colors.surface_container.dark.hex | saturate: 30, "hsl"}}",
+        "ignored.border": "{{colors.outline_variant.dark.hex}}",
+        "info": "{{colors.blue.dark.hex}}",
+        "info.background": "{{colors.blue_container.dark.hex}}66",
+        "info.border": "{{colors.blue.dark.hex}}88",
+        "modified": "{{colors.yellow.dark.hex}}",
+        "modified.background": "{{colors.yellow_container.dark.hex}}55",
+        "modified.border": "{{colors.yellow.dark.hex}}77",
+        "predictive": "{{colors.outline.dark.hex}}",
+        "predictive.background": "{{colors.surface_container.dark.hex | saturate: 30, "hsl"}}",
+        "predictive.border": "{{colors.outline_variant.dark.hex}}",
+        "renamed": "{{colors.cyan.dark.hex}}",
+        "renamed.background": "{{colors.cyan_container.dark.hex}}55",
+        "renamed.border": "{{colors.cyan.dark.hex}}77",
+        "success": "{{colors.green.dark.hex}}",
+        "success.background": "{{colors.green_container.dark.hex}}66",
+        "success.border": "{{colors.green.dark.hex}}88",
+        "unreachable": "{{colors.on_surface_variant.dark.hex}}",
+        "unreachable.background": "{{colors.surface_container.dark.hex | saturate: 30, "hsl"}}",
+        "unreachable.border": "{{colors.outline_variant.dark.hex}}",
+        "warning": "{{colors.yellow.dark.hex}}",
+        "warning.background": "{{colors.yellow_container.dark.hex}}66",
+        "warning.border": "{{colors.yellow.dark.hex}}88",
+        "version_control.added": "{{colors.green.dark.hex}}",
+        "version_control.modified": "{{colors.yellow.dark.hex}}",
+        "version_control.deleted": "{{colors.red.dark.hex}}",
+        "version_control.renamed": "{{colors.cyan.dark.hex}}",
+        "version_control.ignored": "{{colors.outline.dark.hex}}",
+        "version_control.conflict": "{{colors.orange.dark.hex}}",
+        "version_control.conflict_marker.ours": "{{colors.green.dark.hex}}26",
+        "version_control.conflict_marker.theirs": "{{colors.blue.dark.hex}}26",
+        "version_control.word_added": "{{colors.green.dark.hex}}38",
+        "version_control.word_deleted": "{{colors.red.dark.hex}}38",
+        "accents": [
+          "{{colors.primary.dark.hex}}",
+          "{{colors.blue.dark.hex}}",
+          "{{colors.magenta.dark.hex}}",
+          "{{colors.cyan.dark.hex}}",
+          "{{colors.green.dark.hex}}",
+          "{{colors.yellow.dark.hex}}",
+          "{{colors.orange.dark.hex}}"
+        ],
+        "players": [
+          {
+            "cursor": "{{colors.primary.dark.hex}}",
+            "background": "{{colors.primary.dark.hex}}",
+            "selection": "{{colors.primary.dark.hex}}3d"
+          },
+          {
+            "cursor": "{{colors.blue.dark.hex}}",
+            "background": "{{colors.blue.dark.hex}}",
+            "selection": "{{colors.blue.dark.hex}}3d"
+          },
+          {
+            "cursor": "{{colors.magenta.dark.hex}}",
+            "background": "{{colors.magenta.dark.hex}}",
+            "selection": "{{colors.magenta.dark.hex}}3d"
+          },
+          {
+            "cursor": "{{colors.green.dark.hex}}",
+            "background": "{{colors.green.dark.hex}}",
+            "selection": "{{colors.green.dark.hex}}3d"
+          },
+          {
+            "cursor": "{{colors.orange.dark.hex}}",
+            "background": "{{colors.orange.dark.hex}}",
+            "selection": "{{colors.orange.dark.hex}}3d"
+          },
+          {
+            "cursor": "{{colors.cyan.dark.hex}}",
+            "background": "{{colors.cyan.dark.hex}}",
+            "selection": "{{colors.cyan.dark.hex}}3d"
+          },
+          {
+            "cursor": "{{colors.yellow.dark.hex}}",
+            "background": "{{colors.yellow.dark.hex}}",
+            "selection": "{{colors.yellow.dark.hex}}3d"
+          },
+          {
+            "cursor": "{{colors.red.dark.hex}}",
+            "background": "{{colors.red.dark.hex}}",
+            "selection": "{{colors.red.dark.hex}}3d"
+          }
+        ],
+        "syntax": {
+          "attribute": {
+            "color": "{{colors.yellow.dark.hex}}"
+          },
+          "boolean": {
+            "color": "{{colors.orange.dark.hex}}"
+          },
+          "comment": {
+            "color": "{{colors.outline.dark.hex}}",
+            "font_style": "italic"
+          },
+          "comment.doc": {
+            "color": "{{colors.on_surface_variant.dark.hex}}",
+            "font_style": "italic"
+          },
+          "constant": {
+            "color": "{{colors.orange.dark.hex}}"
+          },
+          "constructor": {
+            "color": "{{colors.blue.dark.hex}}"
+          },
+          "diff.minus": {
+            "color": "{{colors.red.dark.hex}}"
+          },
+          "diff.plus": {
+            "color": "{{colors.green.dark.hex}}"
+          },
+          "embedded": {
+            "color": "{{colors.on_surface.dark.hex}}"
+          },
+          "emphasis": {
+            "color": "{{colors.tertiary.dark.hex}}",
+            "font_style": "italic"
+          },
+          "emphasis.strong": {
+            "color": "{{colors.orange.dark.hex}}",
+            "font_weight": 700
+          },
+          "enum": {
+            "color": "{{colors.yellow.dark.hex}}"
+          },
+          "function": {
+            "color": "{{colors.blue.dark.hex}}"
+          },
+          "hint": {
+            "color": "{{colors.cyan.dark.hex}}",
+            "font_style": "italic"
+          },
+          "keyword": {
+            "color": "{{colors.magenta.dark.hex}}"
+          },
+          "label": {
+            "color": "{{colors.primary.dark.hex}}"
+          },
+          "link_text": {
+            "color": "{{colors.blue.dark.hex}}"
+          },
+          "link_uri": {
+            "color": "{{colors.cyan.dark.hex}}",
+            "font_style": "italic"
+          },
+          "namespace": {
+            "color": "{{colors.yellow.dark.hex}}"
+          },
+          "number": {
+            "color": "{{colors.orange.dark.hex}}"
+          },
+          "operator": {
+            "color": "{{colors.cyan.dark.hex}}"
+          },
+          "predictive": {
+            "color": "{{colors.outline.dark.hex}}",
+            "font_style": "italic"
+          },
+          "preproc": {
+            "color": "{{colors.magenta.dark.hex}}"
+          },
+          "primary": {
+            "color": "{{colors.on_surface.dark.hex}}"
+          },
+          "property": {
+            "color": "{{colors.cyan.dark.hex}}"
+          },
+          "punctuation": {
+            "color": "{{colors.on_surface_variant.dark.hex}}"
+          },
+          "punctuation.bracket": {
+            "color": "{{colors.on_surface_variant.dark.hex}}"
+          },
+          "punctuation.delimiter": {
+            "color": "{{colors.on_surface_variant.dark.hex}}"
+          },
+          "punctuation.list_marker": {
+            "color": "{{colors.primary.dark.hex}}"
+          },
+          "punctuation.markup": {
+            "color": "{{colors.primary.dark.hex}}"
+          },
+          "punctuation.special": {
+            "color": "{{colors.orange.dark.hex}}"
+          },
+          "selector": {
+            "color": "{{colors.yellow.dark.hex}}"
+          },
+          "selector.pseudo": {
+            "color": "{{colors.magenta.dark.hex}}"
+          },
+          "string": {
+            "color": "{{colors.green.dark.hex}}"
+          },
+          "string.escape": {
+            "color": "{{colors.cyan.dark.hex}}"
+          },
+          "string.regex": {
+            "color": "{{colors.cyan.dark.hex}}"
+          },
+          "string.special": {
+            "color": "{{colors.orange.dark.hex}}"
+          },
+          "string.special.symbol": {
+            "color": "{{colors.red.dark.hex}}"
+          },
+          "tag": {
+            "color": "{{colors.red.dark.hex}}"
+          },
+          "text.literal": {
+            "color": "{{colors.green.dark.hex}}"
+          },
+          "title": {
+            "color": "{{colors.primary.dark.hex}}",
+            "font_weight": 700
+          },
+          "type": {
+            "color": "{{colors.yellow.dark.hex}}"
+          },
+          "variable": {
+            "color": "{{colors.on_surface.dark.hex}}"
+          },
+          "variable.parameter": {
+            "color": "{{colors.red.dark.hex}}"
+          },
+          "variable.special": {
+            "color": "{{colors.red.dark.hex}}",
+            "font_style": "italic"
+          },
+          "variant": {
+            "color": "{{colors.yellow.dark.hex}}"
+          }
+        }
+      }
+    },
+    {
+      "name": "Matugen Light",
+      "appearance": "light",
+      "style": {
+        "border": "{{colors.outline_variant.light.hex}}",
+        "border.variant": "{{colors.outline_variant.light.hex}}99",
+        "border.focused": "{{colors.primary.light.hex}}",
+        "border.selected": "{{colors.primary.light.hex}}",
+        "border.transparent": "#00000000",
+        "border.disabled": "{{colors.outline_variant.light.hex}}55",
+        "elevated_surface.background": "{{colors.surface_container_high.light.hex | saturate: 30, "hsl"}}",
+        "surface.background": "{{colors.surface_container.light.hex | saturate: 30, "hsl"}}",
+        "background": "{{colors.surface_container.light.hex | saturate: 30, "hsl"}}",
+        "element.background": "{{colors.surface_container_high.light.hex | saturate: 30, "hsl"}}",
+        "element.hover": "{{colors.surface_container_highest.light.hex | saturate: 30, "hsl"}}",
+        "element.active": "{{colors.surface_container_highest.light.hex | saturate: 30, "hsl"}}",
+        "element.selected": "{{colors.surface_container_highest.light.hex | saturate: 30, "hsl"}}",
+        "element.disabled": "{{colors.surface_container.light.hex | saturate: 30, "hsl"}}",
+        "drop_target.background": "{{colors.primary.light.hex}}33",
+        "ghost_element.background": "#00000000",
+        "ghost_element.hover": "{{colors.surface_container_high.light.hex | saturate: 30, "hsl"}}",
+        "ghost_element.active": "{{colors.surface_container_highest.light.hex | saturate: 30, "hsl"}}",
+        "ghost_element.selected": "{{colors.surface_container_highest.light.hex | saturate: 30, "hsl"}}",
+        "ghost_element.disabled": "{{colors.surface_container.light.hex | saturate: 30, "hsl"}}",
+        "text": "{{colors.on_surface.light.hex}}",
+        "text.muted": "{{colors.on_surface_variant.light.hex}}",
+        "text.placeholder": "{{colors.outline.light.hex}}",
+        "text.disabled": "{{colors.outline.light.hex}}99",
+        "text.accent": "{{colors.primary.light.hex}}",
+        "icon": "{{colors.on_surface.light.hex}}",
+        "icon.muted": "{{colors.on_surface_variant.light.hex}}",
+        "icon.disabled": "{{colors.outline.light.hex}}99",
+        "icon.placeholder": "{{colors.outline.light.hex}}",
+        "icon.accent": "{{colors.primary.light.hex}}",
+        "status_bar.background": "{{colors.surface_container.light.hex | saturate: 30, "hsl"}}",
+        "title_bar.background": "{{colors.surface_container.light.hex | saturate: 30, "hsl"}}",
+        "title_bar.inactive_background": "{{colors.surface_container_low.light.hex | saturate: 28, "hsl"}}",
+        "toolbar.background": "{{colors.surface.light.hex | saturate: 28, "hsl"}}",
+        "tab_bar.background": "{{colors.surface_container.light.hex | saturate: 30, "hsl"}}",
+        "tab.inactive_background": "{{colors.surface_container.light.hex | saturate: 30, "hsl"}}",
+        "tab.active_background": "{{colors.surface_container_high.light.hex | saturate: 30, "hsl"}}",
+        "search.match_background": "{{colors.yellow.light.hex}}38",
+        "search.active_match_background": "{{colors.orange.light.hex}}55",
+        "panel.background": "{{colors.surface_container.light.hex | saturate: 30, "hsl"}}",
+        "panel.focused_border": "{{colors.primary.light.hex}}80",
+        "pane.focused_border": "{{colors.primary.light.hex}}80",
+        "scrollbar.thumb.background": "{{colors.outline.light.hex}}4d",
+        "scrollbar.thumb.hover_background": "{{colors.outline.light.hex}}88",
+        "scrollbar.thumb.active_background": "{{colors.primary.light.hex}}aa",
+        "scrollbar.thumb.border": "#00000000",
+        "scrollbar.track.background": "#00000000",
+        "scrollbar.track.border": "{{colors.outline_variant.light.hex}}44",
+        "editor.foreground": "{{colors.on_surface.light.hex}}",
+        "editor.background": "{{colors.surface.light.hex | saturate: 28, "hsl"}}",
+        "editor.gutter.background": "{{colors.surface.light.hex | saturate: 28, "hsl"}}",
+        "editor.subheader.background": "{{colors.surface_container.light.hex | saturate: 30, "hsl"}}",
+        "editor.active_line.background": "{{colors.surface_container_highest.light.hex | saturate: 30, "hsl"}}66",
+        "editor.highlighted_line.background": "{{colors.surface_container_highest.light.hex | saturate: 30, "hsl"}}99",
+        "editor.line_number": "{{colors.outline.light.hex}}aa",
+        "editor.active_line_number": "{{colors.primary.light.hex}}",
+        "editor.hover_line_number": "{{colors.on_surface_variant.light.hex}}",
+        "editor.invisible": "{{colors.outline.light.hex}}66",
+        "editor.wrap_guide": "{{colors.outline_variant.light.hex}}55",
+        "editor.active_wrap_guide": "{{colors.outline.light.hex}}88",
+        "editor.indent_guide": "{{colors.outline_variant.light.hex}}55",
+        "editor.indent_guide_active": "{{colors.outline.light.hex}}aa",
+        "editor.document_highlight.read_background": "{{colors.primary.light.hex}}26",
+        "editor.document_highlight.write_background": "{{colors.tertiary.light.hex}}33",
+        "editor.document_highlight.bracket_background": "{{colors.primary.light.hex}}33",
+        "link_text.hover": "{{colors.blue.light.hex}}",
+        "terminal.background": "{{colors.surface.light.hex | saturate: 28, "hsl"}}",
+        "terminal.foreground": "{{colors.on_surface.light.hex}}",
+        "terminal.bright_foreground": "{{colors.on_surface.light.hex}}",
+        "terminal.dim_foreground": "{{colors.on_surface_variant.light.hex}}",
+        "terminal.ansi.black": "{{colors.on_surface.light.hex}}",
+        "terminal.ansi.bright_black": "{{colors.outline.light.hex}}",
+        "terminal.ansi.dim_black": "{{colors.on_surface_variant.light.hex}}",
+        "terminal.ansi.red": "{{colors.red.light.hex}}",
+        "terminal.ansi.bright_red": "{{colors.red.light.hex | auto_lightness: 3 | saturate: 15, "hsl"}}",
+        "terminal.ansi.dim_red": "{{colors.red.light.hex | lighten: 12}}",
+        "terminal.ansi.green": "{{colors.green.light.hex}}",
+        "terminal.ansi.bright_green": "{{colors.green.light.hex | auto_lightness: 3 | saturate: 15, "hsl"}}",
+        "terminal.ansi.dim_green": "{{colors.green.light.hex | lighten: 12}}",
+        "terminal.ansi.yellow": "{{colors.yellow.light.hex}}",
+        "terminal.ansi.bright_yellow": "{{colors.yellow.light.hex | auto_lightness: 3 | saturate: 15, "hsl"}}",
+        "terminal.ansi.dim_yellow": "{{colors.yellow.light.hex | lighten: 12}}",
+        "terminal.ansi.blue": "{{colors.blue.light.hex}}",
+        "terminal.ansi.bright_blue": "{{colors.blue.light.hex | auto_lightness: 3 | saturate: 15, "hsl"}}",
+        "terminal.ansi.dim_blue": "{{colors.blue.light.hex | lighten: 12}}",
+        "terminal.ansi.magenta": "{{colors.magenta.light.hex}}",
+        "terminal.ansi.bright_magenta": "{{colors.magenta.light.hex | auto_lightness: 3 | saturate: 15, "hsl"}}",
+        "terminal.ansi.dim_magenta": "{{colors.magenta.light.hex | lighten: 12}}",
+        "terminal.ansi.cyan": "{{colors.cyan.light.hex}}",
+        "terminal.ansi.bright_cyan": "{{colors.cyan.light.hex | auto_lightness: 3 | saturate: 15, "hsl"}}",
+        "terminal.ansi.dim_cyan": "{{colors.cyan.light.hex | lighten: 12}}",
+        "terminal.ansi.white": "{{colors.surface_container_highest.light.hex | saturate: 30, "hsl"}}",
+        "terminal.ansi.bright_white": "{{colors.surface.light.hex | saturate: 28, "hsl"}}",
+        "terminal.ansi.dim_white": "{{colors.outline_variant.light.hex}}",
+        "conflict": "{{colors.orange.light.hex}}",
+        "conflict.background": "{{colors.orange_container.light.hex}}66",
+        "conflict.border": "{{colors.orange.light.hex}}88",
+        "created": "{{colors.green.light.hex}}",
+        "created.background": "{{colors.green_container.light.hex}}55",
+        "created.border": "{{colors.green.light.hex}}77",
+        "deleted": "{{colors.red.light.hex}}",
+        "deleted.background": "{{colors.red_container.light.hex}}55",
+        "deleted.border": "{{colors.red.light.hex}}77",
+        "error": "{{colors.red.light.hex}}",
+        "error.background": "{{colors.red_container.light.hex}}66",
+        "error.border": "{{colors.red.light.hex}}88",
+        "hidden": "{{colors.outline.light.hex}}",
+        "hidden.background": "{{colors.surface_container.light.hex | saturate: 30, "hsl"}}",
+        "hidden.border": "{{colors.outline_variant.light.hex}}",
+        "hint": "{{colors.cyan.light.hex}}",
+        "hint.background": "{{colors.cyan_container.light.hex}}55",
+        "hint.border": "{{colors.cyan.light.hex}}77",
+        "ignored": "{{colors.outline.light.hex}}",
+        "ignored.background": "{{colors.surface_container.light.hex | saturate: 30, "hsl"}}",
+        "ignored.border": "{{colors.outline_variant.light.hex}}",
+        "info": "{{colors.blue.light.hex}}",
+        "info.background": "{{colors.blue_container.light.hex}}66",
+        "info.border": "{{colors.blue.light.hex}}88",
+        "modified": "{{colors.yellow.light.hex}}",
+        "modified.background": "{{colors.yellow_container.light.hex}}55",
+        "modified.border": "{{colors.yellow.light.hex}}77",
+        "predictive": "{{colors.outline.light.hex}}",
+        "predictive.background": "{{colors.surface_container.light.hex | saturate: 30, "hsl"}}",
+        "predictive.border": "{{colors.outline_variant.light.hex}}",
+        "renamed": "{{colors.cyan.light.hex}}",
+        "renamed.background": "{{colors.cyan_container.light.hex}}55",
+        "renamed.border": "{{colors.cyan.light.hex}}77",
+        "success": "{{colors.green.light.hex}}",
+        "success.background": "{{colors.green_container.light.hex}}66",
+        "success.border": "{{colors.green.light.hex}}88",
+        "unreachable": "{{colors.on_surface_variant.light.hex}}",
+        "unreachable.background": "{{colors.surface_container.light.hex | saturate: 30, "hsl"}}",
+        "unreachable.border": "{{colors.outline_variant.light.hex}}",
+        "warning": "{{colors.yellow.light.hex}}",
+        "warning.background": "{{colors.yellow_container.light.hex}}66",
+        "warning.border": "{{colors.yellow.light.hex}}88",
+        "version_control.added": "{{colors.green.light.hex}}",
+        "version_control.modified": "{{colors.yellow.light.hex}}",
+        "version_control.deleted": "{{colors.red.light.hex}}",
+        "version_control.renamed": "{{colors.cyan.light.hex}}",
+        "version_control.ignored": "{{colors.outline.light.hex}}",
+        "version_control.conflict": "{{colors.orange.light.hex}}",
+        "version_control.conflict_marker.ours": "{{colors.green.light.hex}}26",
+        "version_control.conflict_marker.theirs": "{{colors.blue.light.hex}}26",
+        "version_control.word_added": "{{colors.green.light.hex}}38",
+        "version_control.word_deleted": "{{colors.red.light.hex}}38",
+        "accents": [
+          "{{colors.primary.light.hex}}",
+          "{{colors.blue.light.hex}}",
+          "{{colors.magenta.light.hex}}",
+          "{{colors.cyan.light.hex}}",
+          "{{colors.green.light.hex}}",
+          "{{colors.yellow.light.hex}}",
+          "{{colors.orange.light.hex}}"
+        ],
+        "players": [
+          {
+            "cursor": "{{colors.primary.light.hex}}",
+            "background": "{{colors.primary.light.hex}}",
+            "selection": "{{colors.primary.light.hex}}3d"
+          },
+          {
+            "cursor": "{{colors.blue.light.hex}}",
+            "background": "{{colors.blue.light.hex}}",
+            "selection": "{{colors.blue.light.hex}}3d"
+          },
+          {
+            "cursor": "{{colors.magenta.light.hex}}",
+            "background": "{{colors.magenta.light.hex}}",
+            "selection": "{{colors.magenta.light.hex}}3d"
+          },
+          {
+            "cursor": "{{colors.green.light.hex}}",
+            "background": "{{colors.green.light.hex}}",
+            "selection": "{{colors.green.light.hex}}3d"
+          },
+          {
+            "cursor": "{{colors.orange.light.hex}}",
+            "background": "{{colors.orange.light.hex}}",
+            "selection": "{{colors.orange.light.hex}}3d"
+          },
+          {
+            "cursor": "{{colors.cyan.light.hex}}",
+            "background": "{{colors.cyan.light.hex}}",
+            "selection": "{{colors.cyan.light.hex}}3d"
+          },
+          {
+            "cursor": "{{colors.yellow.light.hex}}",
+            "background": "{{colors.yellow.light.hex}}",
+            "selection": "{{colors.yellow.light.hex}}3d"
+          },
+          {
+            "cursor": "{{colors.red.light.hex}}",
+            "background": "{{colors.red.light.hex}}",
+            "selection": "{{colors.red.light.hex}}3d"
+          }
+        ],
+        "syntax": {
+          "attribute": {
+            "color": "{{colors.yellow.light.hex}}"
+          },
+          "boolean": {
+            "color": "{{colors.orange.light.hex}}"
+          },
+          "comment": {
+            "color": "{{colors.outline.light.hex}}",
+            "font_style": "italic"
+          },
+          "comment.doc": {
+            "color": "{{colors.on_surface_variant.light.hex}}",
+            "font_style": "italic"
+          },
+          "constant": {
+            "color": "{{colors.orange.light.hex}}"
+          },
+          "constructor": {
+            "color": "{{colors.blue.light.hex}}"
+          },
+          "diff.minus": {
+            "color": "{{colors.red.light.hex}}"
+          },
+          "diff.plus": {
+            "color": "{{colors.green.light.hex}}"
+          },
+          "embedded": {
+            "color": "{{colors.on_surface.light.hex}}"
+          },
+          "emphasis": {
+            "color": "{{colors.tertiary.light.hex}}",
+            "font_style": "italic"
+          },
+          "emphasis.strong": {
+            "color": "{{colors.orange.light.hex}}",
+            "font_weight": 700
+          },
+          "enum": {
+            "color": "{{colors.yellow.light.hex}}"
+          },
+          "function": {
+            "color": "{{colors.blue.light.hex}}"
+          },
+          "hint": {
+            "color": "{{colors.cyan.light.hex}}",
+            "font_style": "italic"
+          },
+          "keyword": {
+            "color": "{{colors.magenta.light.hex}}"
+          },
+          "label": {
+            "color": "{{colors.primary.light.hex}}"
+          },
+          "link_text": {
+            "color": "{{colors.blue.light.hex}}"
+          },
+          "link_uri": {
+            "color": "{{colors.cyan.light.hex}}",
+            "font_style": "italic"
+          },
+          "namespace": {
+            "color": "{{colors.yellow.light.hex}}"
+          },
+          "number": {
+            "color": "{{colors.orange.light.hex}}"
+          },
+          "operator": {
+            "color": "{{colors.cyan.light.hex}}"
+          },
+          "predictive": {
+            "color": "{{colors.outline.light.hex}}",
+            "font_style": "italic"
+          },
+          "preproc": {
+            "color": "{{colors.magenta.light.hex}}"
+          },
+          "primary": {
+            "color": "{{colors.on_surface.light.hex}}"
+          },
+          "property": {
+            "color": "{{colors.cyan.light.hex}}"
+          },
+          "punctuation": {
+            "color": "{{colors.on_surface_variant.light.hex}}"
+          },
+          "punctuation.bracket": {
+            "color": "{{colors.on_surface_variant.light.hex}}"
+          },
+          "punctuation.delimiter": {
+            "color": "{{colors.on_surface_variant.light.hex}}"
+          },
+          "punctuation.list_marker": {
+            "color": "{{colors.primary.light.hex}}"
+          },
+          "punctuation.markup": {
+            "color": "{{colors.primary.light.hex}}"
+          },
+          "punctuation.special": {
+            "color": "{{colors.orange.light.hex}}"
+          },
+          "selector": {
+            "color": "{{colors.yellow.light.hex}}"
+          },
+          "selector.pseudo": {
+            "color": "{{colors.magenta.light.hex}}"
+          },
+          "string": {
+            "color": "{{colors.green.light.hex}}"
+          },
+          "string.escape": {
+            "color": "{{colors.cyan.light.hex}}"
+          },
+          "string.regex": {
+            "color": "{{colors.cyan.light.hex}}"
+          },
+          "string.special": {
+            "color": "{{colors.orange.light.hex}}"
+          },
+          "string.special.symbol": {
+            "color": "{{colors.red.light.hex}}"
+          },
+          "tag": {
+            "color": "{{colors.red.light.hex}}"
+          },
+          "text.literal": {
+            "color": "{{colors.green.light.hex}}"
+          },
+          "title": {
+            "color": "{{colors.primary.light.hex}}",
+            "font_weight": 700
+          },
+          "type": {
+            "color": "{{colors.yellow.light.hex}}"
+          },
+          "variable": {
+            "color": "{{colors.on_surface.light.hex}}"
+          },
+          "variable.parameter": {
+            "color": "{{colors.red.light.hex}}"
+          },
+          "variable.special": {
+            "color": "{{colors.red.light.hex}}",
+            "font_style": "italic"
+          },
+          "variant": {
+            "color": "{{colors.yellow.light.hex}}"
+          }
+        }
+      }
+    }
+  ]
+}
