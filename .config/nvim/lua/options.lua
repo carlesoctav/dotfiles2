@@ -46,3 +46,4 @@ opt.showmode = false
 
 -- native LSP completion popup
 opt.completeopt = { "menu", "menuone", "noselect", "popup" }
+opt.iskeyword:append("-")

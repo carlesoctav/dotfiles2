@@ -1,0 +1,100 @@
+/* Managed by dotfiles2/zenmode2.sh — Twitch distraction-free rules (replaces SocialFocus) */
+@-moz-document domain("twitch.tv") {
+  /* 1. Front page carousel & home feed shelves (hide_front_page) */
+  .front-page-carousel,
+  .front-page-carousel ~ div,
+  main > div > h1,
+  main > div > h1 ~ .tw-mg-y-1 {
+    display: none !important;
+  }
+
+  /* 2. Recommended channels shelves & sidebar group (hide_recommended_channels) */
+  .find-me:has(h2.tw-title a[href*="/directory/category/"]),
+  nav#side-nav div[role="group"]:has(a[data-test-selector="recommended-channel"]) {
+    display: none !important;
+  }
+
+  /* 3. Watch page suggestions, in-player sidebar overlay & video carousels (hide_watch_page_suggestions) */
+  .channel-root--watch div[data-test-selector="content"],
+  .player-overlay-background--sidebar,
+  section.ScSecondaryContent-sc-1swxymf-2 > div > .tw-overflow-scroll:nth-child(3),
+  div[data-a-target*="video-carousel"] {
+    display: none !important;
+  }
+
+  /* 4. Live & VOD chat messages and leaderboard (hide_chat) */
+  /* Preserves the right-column collapse button so the video player can still expand to full width. */
+  .chat-room__content .channel-leaderboard,
+  .chat-room__content > .chat-list--default,
+  .ScMessageList-sc-154gfwc-0,
+  [data-a-target="chat-scroller"],
+  .video-chat__message-list-wrapper,
+  .video-chat__message-list-wrapper ~ button,
+  a[tabname="chat"] {
+    display: none !important;
+  }
+
+  /* 5. Post-play / end-of-VOD and clip recommendations (hide_end_suggestions) */
+  .other-vods__container,
+  div > div.clip-postplay-recommendations,
+  .autoplay-vod__content-container,
+  .player-overlay-background:has(.autoplay-vod__content-container) {
+    display: none !important;
+  }
+
+  /* 6. Left navigation sidebar (hide_left_sidebar) */
+  div.side-nav {
+    display: none !important;
+  }
+
+  /* 7. Channel about/info panels below stream (hide_channel_panels) */
+  /* Uses visibility + zero height to avoid breaking Twitch's Masonry layout measurements. */
+  .channel-panels {
+    visibility: hidden !important;
+    min-height: 0 !important;
+  }
+
+  .channel-panels-container {
+    height: 0 !important;
+  }
+
+  /* 8. Top-nav Browse link (hide_browse) */
+  a[href="/directory"] {
+    display: none !important;
+  }
+
+  /* 9. Following link, sidebar group & channel Follow button (hide_following) */
+  a[href="/directory/following"],
+  nav#side-nav div[role="group"]:has(a[data-test-selector="followed-channel"]),
+  button[data-a-target="follow-button"] {
+    display: none !important;
+  }
+
+  /* 10. Top-nav Notifications (hide_notifications) */
+  .onsite-notifications {
+    display: none !important;
+  }
+
+  /* 11. Top-nav Prime Loot offers (hide_prime_loot) */
+  .prime-offers {
+    display: none !important;
+  }
+
+  /* 12. Get Bits buttons (hide_get_bits) */
+  button[aria-label="Bits"],
+  button[data-a-target="top-nav-get-bits-button"] {
+    display: none !important;
+  }
+
+  /* 13. Channel Subscribe button (hide_subscribe_button) */
+  button[data-a-target="subscribe-button"] {
+    display: none !important;
+  }
+
+  /* 14. Search autocomplete recommendations & related live channels row (hide_search_recommended) */
+  /* Keeps the search input and Enter-submitted /search?term=... results intact. */
+  div[id*="search-result-row"],
+  .search-result-related-live-channels__row-container {
+    display: none !important;
+  }
+}

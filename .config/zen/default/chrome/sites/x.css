@@ -1,0 +1,43 @@
+/* Managed by dotfiles2/zenmode2.sh — X/Twitter distraction-free rules for X's 2026 UI */
+@-moz-document domain("x.com"), domain("twitter.com") {
+  /* 1. Home feed & timeline tabs (scoped strictly to /home via Manage timelines button) */
+  main:has(button[aria-label="Manage timelines"]) section,
+  main header:has(button[aria-label="Manage timelines"]) {
+    display: none !important;
+  }
+
+  /* 2. Left navigation bar distractions */
+  nav[aria-label="Primary"] a[href="/home"],
+  nav[aria-label="Primary"] a[href="/explore"],
+  nav[aria-label="Primary"] a[href*="/jobs"],
+  nav[aria-label="Primary"] a[href*="/communities"],
+  nav[aria-label="Primary"] a[href*="/i/premium_sign_up"],
+  nav[aria-label="Primary"] a[href*="verified-orgs"],
+  nav[aria-label="Primary"] a[aria-label="Profile"],
+  nav[aria-label="Primary"] a[href="/notifications"] span.relative > span:nth-child(2) {
+    display: none !important;
+  }
+
+  /* 3. Right sidebar distractions (keeps Search box & Search filters intact) */
+  aside section:has(a[href*="/i/premium_sign_up"]),
+  aside section:has(a[href*="/i/trending/"]),
+  aside section:has(a[href*="vertical=trends"]),
+  aside section:has(a[href="/explore"]),
+  aside section:has(a[href*="/i/connect_people"]),
+  aside section:has(a[href*="/i/broadcasts"]),
+  aside nav[aria-label="Footer"] {
+    display: none !important;
+  }
+
+  /* 4. Post distractions: avatars (visibility:hidden preserves layout), videos, engagement metrics */
+  article .x-avatar {
+    visibility: hidden !important;
+  }
+
+  article div.rounded-md:has(video),
+  article div.rounded-md:has(img[alt="Video thumbnail"]),
+  article [role="group"] .x-engagement-pill > svg + span,
+  article .x-animated-count-visual {
+    display: none !important;
+  }
+}

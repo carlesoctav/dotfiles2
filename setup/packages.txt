@@ -1,0 +1,39 @@
+# Base CLI & build tools
+git
+tmux
+stow
+neovim
+ripgrep
+fzf
+jq
+unzip
+gh
+tree-sitter-cli
+gcc
+gcc-c++
+make
+lsyncd
+
+# Desktop & fonts
+ghostty
+alacritty
+wl-clipboard
+android-tools
+fedora-workstation-repositories
+ibm-plex-sans-fonts
+ibm-plex-mono-fonts
+papirus-icon-theme
+
+# Media codecs (RPM Fusion)
+ffmpeg
+mesa-va-drivers-freeworld
+openh264
+mozilla-openh264
+
+# Containers
+podman
+docker-ce
+docker-ce-cli
+containerd.io
+docker-buildx-plugin
+docker-compose-plugin

@@ -175,12 +175,6 @@ export PATH="/home/carlesoctav/.local/bin:$PATH"
 export PATH="$HOME/.TinyTeX/bin/x86_64-linux:$PATH"
 . "$HOME/.cargo/env"
 
-# The next line updates PATH for the Google Cloud SDK.
-if [ -f '/home/carlesoctav/dotfiles2/fedora-tasks/google-cloud-sdk/path.bash.inc' ]; then . '/home/carlesoctav/dotfiles2/fedora-tasks/google-cloud-sdk/path.bash.inc'; fi
-
-# The next line enables shell command completion for gcloud.
-if [ -f '/home/carlesoctav/dotfiles2/fedora-tasks/google-cloud-sdk/completion.bash.inc' ]; then . '/home/carlesoctav/dotfiles2/fedora-tasks/google-cloud-sdk/completion.bash.inc'; fi
-
 # Security: Enforce system CA bundle for Python (requests, urllib3, OpenSSL)
 export SSL_CERT_FILE=/etc/ssl/certs/ca-bundle.crt
 export REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-bundle.crt

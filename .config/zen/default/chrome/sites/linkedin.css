@@ -1,0 +1,81 @@
+/* Managed by dotfiles2/zenmode2.sh — LinkedIn distraction-free rules (replaces SocialFocus) */
+/* Explicitly preserved: Jobs button, Messaging button, Me button, Messaging popup (aside#msg-overlay), and profiles */
+@-moz-document domain("linkedin.com") {
+  /* 1. Gray mode (socialFocus_linkedin_gray_mode) */
+  html {
+    filter: grayscale(1) !important;
+  }
+
+  /* 2. Home feed, promoted posts & suggested posts (scoped to mainFeed; keeps post composer first-child) */
+  /* socialFocus_linkedin_home_feed_hide_home_feed */
+  div[data-testid="mainFeed"] > div:not(:first-child),
+  /* socialFocus_linkedin_home_feed_hide_home_feed_promoted_posts */
+  div[data-testid="mainFeed"] > div:not(:has(#close-small)):not(:has(div[componentkey="shareboxProfilePictureComponentRef"])):not(:has(#chevron-down-medium)) div[data-display-contents="true"] div,
+  /* socialFocus_linkedin_home_page_suggested_posts */
+  div[data-testid="mainFeed"] > div:has(button > span > #add-small) div[data-display-contents="true"] div,
+  div[data-testid="mainFeed"] > div:has(button > span > #connect-small) div[data-display-contents="true"] div {
+    display: none !important;
+  }
+
+  /* 3. Home feed post metrics (socialFocus_linkedin_home_feed_hide_post_metrics) */
+  html:has(div[data-testid="mainFeed"]) #thumbs-up-outline-small + span,
+  html:has(div[data-testid="mainFeed"]) #comment-small + span,
+  html:has(div[data-testid="mainFeed"]) #repost-small + span,
+  html:has(div[data-testid="mainFeed"]) #thumbs-up-outline-small + div:has(> p),
+  html:has(div[data-testid="mainFeed"]) #comment-small + div:has(> p),
+  html:has(div[data-testid="mainFeed"]) #repost-small + div:has(> p),
+  html:has(div[data-testid="mainFeed"]) button:has(> span > #comment-small) + div {
+    display: none !important;
+  }
+
+  /* 4. Right sidebar: suggested follows, ad banners & home footer */
+  /* socialFocus_linkedin_rightBar_hide_sidebar_follows_list */
+  section:has(> div[id*="pymk_recommendation"]),
+  aside[aria-label="Aside"] div[componentkey]:has(a[href*="/mynetwork/discover-hub"]),
+  /* socialFocus_linkedin_rightBar_hide_sidebar_ad_banner */
+  iframe[componentkey="MainFeedDesktopNav_feed_ad"],
+  .ad-banner-container,
+  iframe[componentkey="MynetworkDesktopNav_mynetwork_desktop_nav_ad"],
+  /* socialFocus_linkedin_rightBar_hide_footer (excludes #msg-overlay and form footers) */
+  html:has(div[data-testid="mainFeed"]) footer:not(#msg-overlay footer):not(form footer),
+  html:has(div[data-testid="mainFeed"]) footer:not(#msg-overlay footer):not(form footer) + div {
+    display: none !important;
+  }
+
+  /* 5. Header navigation: hide Home, My Network, Notifications & For Business */
+  /* Supports live 2026 SDUI (header nav), older SDUI (primaryNavLinksComponentRef), and legacy Ember (.global-nav__nav) shells */
+  /* Keeps Jobs, Messaging, and Me buttons visible */
+  /* socialFocus_linkedin_header_hide_button_home */
+  header nav li:has(> button svg#house-fill-medium, > button svg#house-outline-medium, > button[aria-label^="Home"], > a[href*="/feed"]),
+  [componentkey="primaryNavLinksComponentRef"] li:has(> button #home-medium),
+  [componentkey="primaryNavLinksComponentRef"] li:has(> [data-view-name="navigation-homepage"]),
+  [componentkey="primaryNavLinksComponentRef"] li:has(> a[href*="/feed"]),
+  .global-nav__nav li:has(> a[href*="/feed"]),
+  /* socialFocus_linkedin_header_hide_button_my_network */
+  header nav li:has(> a[href*="/mynetwork"], > button svg#people-two-outline-medium, > button svg#people-two-fill-medium),
+  [componentkey="primaryNavLinksComponentRef"] li:has(> [data-view-name="navigation-mynetwork"]),
+  [componentkey="primaryNavLinksComponentRef"] li:has(> a[href*="/mynetwork"]),
+  .global-nav__nav li:has(> a[href*="/mynetwork"]),
+  /* socialFocus_linkedin_header_hide_button_notifications */
+  header nav li:has(> a[href*="/notifications"], > button svg#bell-outline-medium, > button svg#bell-fill-medium),
+  [componentkey="primaryNavLinksComponentRef"] li:has(> [data-view-name="navigation-notifications"]),
+  [componentkey="primaryNavLinksComponentRef"] li:has(> a[href*="/notifications"]),
+  .global-nav__nav li:has(> a[href*="/notifications"]),
+  /* socialFocus_linkedin_header_hide_button_for_business */
+  header nav li:has(> button svg#grid-fill-medium, > button svg#grid-outline-medium, > button[aria-label="For Business"]),
+  nav li:has(> button[data-view-name="navigation-launcher"]),
+  nav li:has(> button #icon-grid),
+  .global-nav__nav li:has(path[d*="M3 3h4v4H3zm7 4h4V3h-4zm7-4v4h4V3zM3 14h4v-4H3zm7 0h4v-4h-4zm7 0h4v-4h-4zM3 21h4v-4H3zm7 0h4v-4h-4zm7 0h4v-4h-4z"]) {
+    display: none !important;
+  }
+
+  /* 6. Premium upsell ads (socialFocus_linkedin_other_hide_premium_ads) */
+  header nav li:has(> div[role="button"] svg#premium-chip-fill-color-medium),
+  header div[role="button"]:has(svg#premium-chip-fill-color-medium),
+  aside[aria-label="Sidebar"] div:has(> div > div > div > a[href*="premium/products"]),
+  div:has(> div > div[data-view-name="identity-module-upsell"]),
+  a[href*="premium/products"],
+  nav li:has(> a[href*="premium/products"]) {
+    display: none !important;
+  }
+}

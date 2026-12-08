@@ -1,0 +1,284 @@
+#!/usr/bin/env python3
+"""Pure Matugen KDE Plasma 6 theme controller and wallpaper sync CLI."""
+
+import argparse
+import fcntl
+import json
+import os
+import re
+import subprocess
+import tempfile
+from pathlib import Path
+from urllib.parse import unquote, urlparse
+
+APPLETS_RC = Path.home() / ".config/plasma-org.kde.plasma.desktop-appletsrc"
+STATE_PATH = Path.home() / ".config/matugen/state.json"
+CACHE_DIR = Path.home() / ".cache/matugen"
+STATUS_PATH = CACHE_DIR / "status.json"
+LOCK_PATH = CACHE_DIR / "apply.lock"
+
+COLOR_KEYS = (
+    "surface",
+    "surface_container",
+    "primary",
+    "secondary",
+    "tertiary",
+    "on_surface",
+)
+ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
+HEX_RE = re.compile(r"#[0-9a-fA-F]{6}")
+CONTAINMENT_RE = re.compile(r"^\[Containments\]\[(\d+)\]$")
+
+
+def default_state() -> dict:
+    return {
+        "mode": "dark",
+        "scheme": "scheme-tonal-spot",
+        "source_index": 0,
+        "contrast": 0.0,
+        "paused": False,
+    }
+
+
+def load_state() -> dict:
+    if STATE_PATH.exists():
+        return json.loads(STATE_PATH.read_text())
+    return default_state()
+
+
+def write_json_atomic(path: Path, data: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.")
+    with os.fdopen(fd, "w") as f:
+        json.dump(data, f, indent=2)
+        f.write("\n")
+    os.replace(tmp, path)
+
+
+def resolve_wallpaper(mode: str) -> str:
+    sections: dict[str, dict[str, str]] = {}
+    cur = None
+    for raw in APPLETS_RC.read_text().splitlines():
+        line = raw.strip()
+        if line.startswith("[") and line.endswith("]"):
+            cur = line
+            sections[cur] = {}
+        elif "=" in line and cur is not None:
+            k, v = line.split("=", 1)
+            sections[cur][k] = v
+
+    cid = next(
+        m.group(1)
+        for sec, kv in sections.items()
+        if (m := CONTAINMENT_RE.match(sec))
+        and kv.get("lastScreen") == "0"
+        and kv.get("plugin") == "org.kde.plasma.folder"
+    )
+    image = sections[f"[Containments][{cid}][Wallpaper][org.kde.image][General]"]["Image"]
+    path = Path(unquote(urlparse(image).path))
+
+    if path.is_dir():
+        subdirs = ("contents/images_dark", "contents/images") if mode == "dark" else ("contents/images",)
+        for sub in subdirs:
+            d = path / sub
+            if d.is_dir():
+                imgs = sorted(
+                    (p.resolve() for p in d.iterdir() if p.is_file()),
+                    key=lambda p: p.stat().st_size,
+                    reverse=True,
+                )
+                if imgs:
+                    return str(imgs[0])
+    return str(path.resolve())
+
+
+def sync_lockscreen(wallpaper: str) -> None:
+    uri = Path(wallpaper).as_uri()
+    subprocess.run(
+        [
+            "kwriteconfig6",
+            "--file",
+            "kscreenlockerrc",
+            "--group",
+            "Greeter",
+            "--key",
+            "WallpaperPlugin",
+            "org.kde.image",
+        ],
+        check=True,
+    )
+    for key in ("Image", "PreviewImage"):
+        subprocess.run(
+            [
+                "kwriteconfig6",
+                "--file",
+                "kscreenlockerrc",
+                "--group",
+                "Greeter",
+                "--group",
+                "Wallpaper",
+                "--group",
+                "org.kde.image",
+                "--group",
+                "General",
+                "--key",
+                key,
+                uri,
+            ],
+            check=True,
+        )
+
+
+def extract_source_colors(wallpaper: str) -> list[str]:
+    proc = subprocess.run(
+        ["matugen", "image", wallpaper, "--show-source-colors"],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    clean = ANSI_RE.sub("", proc.stdout)
+    return [c.lower() for c in HEX_RE.findall(clean)]
+
+
+def unchanged(prev: dict, wallpaper: str, state: dict) -> bool:
+    if prev["wallpaper"] != wallpaper:
+        return False
+    if (prev["mode"], prev["scheme"], prev["contrast"], prev["paused"]) != (
+        state["mode"],
+        state["scheme"],
+        state["contrast"],
+        state["paused"],
+    ):
+        return False
+    n = len(prev["source_colors"])
+    expected_idx = max(0, min(state["source_index"], n - 1)) if n else 0
+    return prev["source_index"] == expected_idx
+
+
+def apply_theme(force: bool = False) -> dict | None:
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    with LOCK_PATH.open("w") as lock_file:
+        fcntl.flock(lock_file, fcntl.LOCK_EX)
+        status: dict | None = None
+        while True:
+            state = load_state()
+            if state["paused"] and not force:
+                return status
+
+            wallpaper = resolve_wallpaper(state["mode"])
+            if not force and STATUS_PATH.exists():
+                prev = json.loads(STATUS_PATH.read_text())
+                if unchanged(prev, wallpaper, state):
+                    return prev
+
+            sync_lockscreen(wallpaper)
+            source_colors = extract_source_colors(wallpaper)
+            idx = max(0, min(state["source_index"], len(source_colors) - 1)) if source_colors else 0
+
+            proc = subprocess.run(
+                [
+                    "matugen",
+                    "image",
+                    wallpaper,
+                    "-m",
+                    state["mode"],
+                    "-t",
+                    state["scheme"],
+                    "--source-color-index",
+                    str(idx),
+                    f"--contrast={state['contrast']}",
+                    "--quiet",
+                    "--json",
+                    "hex",
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            data, _ = json.JSONDecoder().raw_decode(proc.stdout.lstrip())
+            colors = {k: data["colors"][k]["default"]["color"] for k in COLOR_KEYS}
+
+            icon_theme = "Papirus-Colors-Dark" if state["mode"] == "dark" else "Papirus-Colors"
+            subprocess.run(
+                ["/usr/libexec/plasma-changeicons", icon_theme],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+
+            status = {
+                "wallpaper": wallpaper,
+                "mode": state["mode"],
+                "scheme": state["scheme"],
+                "source_index": idx,
+                "contrast": state["contrast"],
+                "paused": state["paused"],
+                "source_colors": source_colors,
+                "colors": colors,
+            }
+            write_json_atomic(STATUS_PATH, status)
+            force = False
+
+
+def parse_bool(value: str) -> bool:
+    return {"true": True, "false": False}[value.lower()]
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(prog="matugen-kde")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+
+    p_apply = sub.add_parser("apply")
+    p_apply.add_argument("--force", action="store_true")
+
+    p_set = sub.add_parser("set")
+    p_set.add_argument("--mode", choices=("dark", "light"))
+    p_set.add_argument("--scheme")
+    p_set.add_argument("--index", type=int)
+    p_set.add_argument("--contrast", type=float)
+    p_set.add_argument("--paused", type=parse_bool)
+
+    sub.add_parser("status")
+
+    args = parser.parse_args()
+
+    if args.cmd == "apply":
+        apply_theme(force=args.force)
+    elif args.cmd == "set":
+        state = load_state()
+        theme_changed = False
+        if args.mode is not None:
+            state["mode"] = args.mode
+            theme_changed = True
+        if args.scheme is not None:
+            state["scheme"] = args.scheme
+            theme_changed = True
+        if args.index is not None:
+            state["source_index"] = args.index
+            theme_changed = True
+        if args.contrast is not None:
+            state["contrast"] = args.contrast
+            theme_changed = True
+        if args.paused is not None:
+            state["paused"] = args.paused
+
+        write_json_atomic(STATE_PATH, state)
+
+        if state["paused"] and not theme_changed and STATUS_PATH.exists():
+            CACHE_DIR.mkdir(parents=True, exist_ok=True)
+            with LOCK_PATH.open("w") as lock_file:
+                fcntl.flock(lock_file, fcntl.LOCK_EX)
+                status = json.loads(STATUS_PATH.read_text())
+                status["paused"] = True
+                write_json_atomic(STATUS_PATH, status)
+        else:
+            status = apply_theme(force=True)
+        print(json.dumps(status, indent=2))
+    elif args.cmd == "status":
+        if not STATUS_PATH.exists():
+            apply_theme(force=True)
+        print(STATUS_PATH.read_text(), end="")
+
+
+if __name__ == "__main__":
+    main()

@@ -49,5 +49,37 @@ vim.keymap.set("n", "<M-l>", "<c-w>5>")
 vim.keymap.set("n", "<M-k>", "<C-W>+")
 vim.keymap.set("n", "<M-j>", "<C-W>-")
 
+vim.api.nvim_create_user_command("Ew", function(opts)
+	local dir = vim.fn.expand("%:p:h")
+	local args = {}
+	for _, arg in ipairs(opts.fargs) do
+		if arg:match("^[+/~]") then
+			args[#args + 1] = arg
+		else
+			args[#args + 1] = vim.fn.fnameescape(dir .. "/" .. arg)
+		end
+	end
+	if #args == 0 then
+		args[1] = vim.fn.fnameescape(dir)
+	end
+	vim.cmd((opts.bang and "edit! " or "edit ") .. table.concat(args, " "))
+end, {
+	nargs = "*",
+	bang = true,
+	complete = function(arglead)
+		local dir = vim.fn.expand("%:p:h")
+		local prefix = dir .. "/"
+		local matches = vim.fn.glob(prefix .. arglead .. "*", false, true)
+		return vim.tbl_map(function(path)
+			local rel = path:sub(#prefix + 1)
+			return vim.fn.isdirectory(path) == 1 and (rel .. "/") or rel
+		end, matches)
+	end,
+})
+
+vim.keymap.set("ca", "ew", function()
+	return vim.fn.getcmdtype() == ":" and vim.fn.getcmdline() == "ew" and "Ew" or "ew"
+end, { expr = true })
+
 
 

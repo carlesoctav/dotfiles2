@@ -1,0 +1,203 @@
+#!/usr/bin/env python3
+"""KDE Plasma 6 wallpaper switcher and lockscreen sync CLI."""
+
+import argparse
+import json
+import random
+import re
+import subprocess
+from pathlib import Path
+from urllib.parse import unquote, urlparse
+
+APPLETS_RC = Path.home() / ".config/plasma-org.kde.plasma.desktop-appletsrc"
+MATUGEN_STATE_PATH = Path.home() / ".config/matugen/state.json"
+PICTURES_DIR = Path.home() / "Pictures/wallpapers"
+SYSTEM_DIR = Path("/usr/share/wallpapers")
+
+IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
+CONTAINMENT_RE = re.compile(r"^\[Containments\]\[(\d+)\]$")
+
+
+def read_mode() -> str:
+    if MATUGEN_STATE_PATH.exists():
+        return json.loads(MATUGEN_STATE_PATH.read_text())["mode"]
+    return "dark"
+
+
+def resolve_package_image(pkg: Path, mode: str) -> Path | None:
+    subdirs = ("contents/images_dark", "contents/images") if mode == "dark" else ("contents/images",)
+    for sub in subdirs:
+        d = pkg / sub
+        if d.is_dir():
+            imgs = sorted(
+                (p.resolve() for p in d.iterdir() if p.is_file()),
+                key=lambda p: p.stat().st_size,
+                reverse=True,
+            )
+            if imgs:
+                return imgs[0]
+    return None
+
+
+def resolve_current(mode: str) -> str:
+    sections: dict[str, dict[str, str]] = {}
+    cur = None
+    for raw in APPLETS_RC.read_text().splitlines():
+        line = raw.strip()
+        if line.startswith("[") and line.endswith("]"):
+            cur = line
+            sections[cur] = {}
+        elif "=" in line and cur is not None:
+            k, v = line.split("=", 1)
+            sections[cur][k] = v
+
+    cid = next(
+        m.group(1)
+        for sec, kv in sections.items()
+        if (m := CONTAINMENT_RE.match(sec))
+        and kv.get("lastScreen") == "0"
+        and kv.get("plugin") == "org.kde.plasma.folder"
+    )
+    image = sections[f"[Containments][{cid}][Wallpaper][org.kde.image][General]"]["Image"]
+    path = Path(unquote(urlparse(image).path))
+
+    if path.is_dir():
+        img = resolve_package_image(path, mode)
+        if img is not None:
+            return str(img)
+    return str(path.resolve())
+
+
+def discover_wallpapers(mode: str) -> list[dict[str, str]]:
+    seen: set[str] = set()
+    pictures: list[dict[str, str]] = []
+    system: list[dict[str, str]] = []
+
+    if PICTURES_DIR.is_dir():
+        candidates = sorted(
+            (p for p in PICTURES_DIR.rglob("*") if p.is_file() and p.suffix.lower() in IMAGE_EXTS),
+            key=lambda p: (p.stem.lower(), str(p)),
+        )
+        for p in candidates:
+            resolved = str(p.resolve())
+            if resolved not in seen:
+                seen.add(resolved)
+                pictures.append({"name": p.stem, "group": "Pictures", "path": resolved})
+
+    if SYSTEM_DIR.is_dir():
+        pkgs = sorted(
+            (p for p in SYSTEM_DIR.iterdir() if p.is_dir()),
+            key=lambda p: (p.is_symlink(), p.name.lower()),
+        )
+        for pkg in pkgs:
+            img = resolve_package_image(pkg, mode)
+            if img is None:
+                continue
+            resolved = str(img)
+            if resolved not in seen:
+                seen.add(resolved)
+                system.append({"name": pkg.name, "group": "System", "path": resolved})
+
+    pictures.sort(key=lambda w: (w["name"].lower(), w["path"]))
+    system.sort(key=lambda w: (w["name"].lower(), w["path"]))
+    return pictures + system
+
+
+def sync_lockscreen(wallpaper: str) -> None:
+    uri = Path(wallpaper).as_uri()
+    subprocess.run(
+        [
+            "kwriteconfig6",
+            "--file",
+            "kscreenlockerrc",
+            "--group",
+            "Greeter",
+            "--key",
+            "WallpaperPlugin",
+            "org.kde.image",
+        ],
+        check=True,
+        stdout=subprocess.DEVNULL,
+    )
+    for key in ("Image", "PreviewImage"):
+        subprocess.run(
+            [
+                "kwriteconfig6",
+                "--file",
+                "kscreenlockerrc",
+                "--group",
+                "Greeter",
+                "--group",
+                "Wallpaper",
+                "--group",
+                "org.kde.image",
+                "--group",
+                "General",
+                "--key",
+                key,
+                uri,
+            ],
+            check=True,
+            stdout=subprocess.DEVNULL,
+        )
+
+
+def set_wallpaper(raw_path: str) -> dict[str, str]:
+    target = Path(unquote(urlparse(raw_path).path)).expanduser().resolve(strict=True)
+    if target.is_dir():
+        img = resolve_package_image(target, read_mode())
+        if img is None:
+            raise FileNotFoundError(f"No wallpaper image found in {target}")
+        target = img
+
+    abs_path = str(target)
+    subprocess.run(
+        ["plasma-apply-wallpaperimage", abs_path],
+        check=True,
+        stdout=subprocess.DEVNULL,
+    )
+    sync_lockscreen(abs_path)
+    return {"current": abs_path}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(prog="wallpaper-kde")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+
+    sub.add_parser("list")
+    p_set = sub.add_parser("set")
+    p_set.add_argument("path")
+    sub.add_parser("next")
+    sub.add_parser("prev")
+    sub.add_parser("random")
+
+    args = parser.parse_args()
+
+    if args.cmd == "list":
+        mode = read_mode()
+        out = {
+            "current": resolve_current(mode),
+            "wallpapers": discover_wallpapers(mode),
+        }
+    elif args.cmd == "set":
+        out = set_wallpaper(args.path)
+    else:
+        mode = read_mode()
+        paths = [w["path"] for w in discover_wallpapers(mode)]
+        current = resolve_current(mode)
+        if args.cmd == "next":
+            idx = (paths.index(current) + 1) % len(paths) if current in paths else 0
+            target = paths[idx]
+        elif args.cmd == "prev":
+            idx = (paths.index(current) - 1) % len(paths) if current in paths else len(paths) - 1
+            target = paths[idx]
+        else:
+            choices = [p for p in paths if p != current] if len(paths) > 1 else paths
+            target = random.choice(choices)
+        out = set_wallpaper(target)
+
+    print(json.dumps(out))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,34 @@
+[config]
+# Tip: pass `--source-color-index 0` for non-interactive runs, or omit it to pick interactively.
+
+[config.custom_colors]
+red = { color = "#d93848", blend = true }
+orange = { color = "#df7a26", blend = true }
+yellow = { color = "#cfb02a", blend = true }
+green = { color = "#4ca84c", blend = true }
+cyan = { color = "#249ca6", blend = true }
+blue = { color = "#3b78e7", blend = true }
+magenta = { color = "#b84cc8", blend = true }
+
+[templates.kde]
+input_path = "~/.config/matugen/templates/kde.colors"
+output_path = "~/.local/share/color-schemes/Matugen.colors"
+post_hook = "plasma-apply-colorscheme BreezeDark >/dev/null 2>&1 || true; plasma-apply-colorscheme Matugen"
+
+[templates.ghostty]
+input_path = "~/.config/matugen/templates/ghostty.conf"
+output_path = "~/.cache/matugen/ghostty.conf"
+post_hook = "pkill -USR2 ghostty || true"
+
+[templates.tmux]
+input_path = "~/.config/matugen/templates/tmux.conf"
+output_path = "~/.cache/matugen/tmux.conf"
+post_hook = "tmux source-file ~/.cache/matugen/tmux.conf 2>/dev/null || true"
+
+[templates.neovim]
+input_path = "~/.config/matugen/templates/nvim-palette.json"
+output_path = "~/.cache/matugen/palette.json"
+
+[templates.zen]
+input_path = "~/.config/matugen/templates/zen-userChrome.css"
+output_path = "~/.config/zen/default/chrome/userChrome.css"

@@ -1,0 +1,7 @@
+[Unit]
+Description=Apply Matugen Material You theme from KDE Plasma wallpaper
+PartOf=graphical-session.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/matugen-kde apply

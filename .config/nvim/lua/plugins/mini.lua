@@ -3,15 +3,23 @@ return {
 		"echasnovski/mini.nvim",
 		priority = 1000,
 		config = function()
-			-- Load active Base16 palette from ~/.config/themes/current/palette.json (set via `theme-set`)
-			local palette_path = vim.fn.expand("~/.config/themes/current/palette.json")
-			local ok_read, lines = pcall(vim.fn.readfile, palette_path)
-			local ok_json, palette = false, nil
-			if ok_read then
-				ok_json, palette = pcall(vim.json.decode, table.concat(lines, "\n"))
+			-- Load Material You Base16 palette from ~/.cache/matugen/palette.json (live-reloads on `matugen image`)
+			local cache_dir = vim.fn.expand("~/.cache/matugen")
+			local palette_path = cache_dir .. "/palette.json"
+			local function apply_palette()
+				local ok_read, lines = pcall(vim.fn.readfile, palette_path)
+				if not ok_read then return end
+				local ok_json, palette = pcall(vim.json.decode, table.concat(lines, "\n"))
+				if ok_json and type(palette) == "table" then
+					require("mini.base16").setup({ palette = palette })
+				end
 			end
-			if ok_json and type(palette) == "table" then
-				require("mini.base16").setup({ palette = palette })
+			apply_palette()
+			if vim.fn.isdirectory(cache_dir) == 1 then
+				local watcher = vim.uv.new_fs_event()
+				watcher:start(cache_dir, {}, vim.schedule_wrap(function(_, fname)
+					if fname == "palette.json" then apply_palette() end
+				end))
 			end
 			require("mini.extra").setup()
 			local ai = require("mini.ai")

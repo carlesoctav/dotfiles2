@@ -1,0 +1,42 @@
+# Ghostty config mirroring ~/.config/alacritty/alacritty.toml
+# Single window, no tab bar, like Alacritty.
+
+# Colors (managed by `matugen` -> ~/.cache/matugen/ghostty.conf)
+config-file = ?/home/carlesoctav/.cache/matugen/ghostty.conf
+
+# Font (IBM Plex Mono 12)
+font-family = IBM Plex Mono
+font-family-bold = IBM Plex Mono
+font-family-italic = IBM Plex Mono
+font-family-bold-italic = IBM Plex Mono
+font-size = 12
+
+# Padding (14x14)
+window-padding-x = 14
+window-padding-y = 14
+
+# Frosted translucency + KDE blur
+background-opacity = 0.93
+background-blur = true
+
+# Borderless window, no titlebar or tab bar
+window-decoration = none
+window-show-tab-bar = never
+
+# Open a new window instead of hidden tabs
+keybind = ctrl+shift+t=new_window
+
+# Keybindings
+keybind = shift+insert=paste_from_clipboard
+keybind = ctrl+insert=copy_to_clipboard
+# CSI-u (13;5u), not xterm-style (27;5;13~): Kitty-protocol apps
+# (aven via crossterm) only parse CSI-u. Also un-shadows default ctrl+enter.
+keybind = ctrl+enter=csi:13;5u
+keybind = ctrl+shift+p=unbind
+
+confirm-close-surface = false
+
+# Solid block cursor
+cursor-style = block
+cursor-opacity = 1
+shell-integration-features = no-cursor,no-sudo,title,ssh-env,ssh-terminfo,path

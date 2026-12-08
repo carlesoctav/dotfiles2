@@ -22,3 +22,7 @@
 /.config/gcloud/gce
 /.config/nvim/a.py
 /.config/nvim/lazy-lock.json
+/.config/matugen/state.json
+__pycache__/
+*.pyc
+/.comments/

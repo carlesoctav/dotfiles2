@@ -1,0 +1,20 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Carles Octav"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "Material You theme control for KDE Plasma 6 powered by matugen",
+        "Icon": "preferences-desktop-theme-global",
+        "Id": "org.carlesoctav.matugen",
+        "License": "GPL-3.0",
+        "Name": "Matugen",
+        "Version": "1.0.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-NotificationArea": true,
+    "X-Plasma-NotificationAreaCategory": "ApplicationStatus"
+}

@@ -1,0 +1,127 @@
+/* Managed by dotfiles2/zenmode2.sh — Reddit distraction-free rules (replaces SocialFocus) */
+/* Note: SocialFocus's two Reddit JS modules (headerTrendingToday.js for search-bar Shadow DOM
+   suggestions, and postHideButtons.js for post vote/comment/share/award buttons) correspond to
+   header/post toggles that were NOT enabled in zenmode2.sh; all 13 enabled toggles are pure CSS. */
+@-moz-document domain("reddit.com") {
+  /* 1. Home feed — hides Shreddit and Old Reddit home/popular/all feeds while keeping
+     direct post pages (/r/.../comments/...), search results, and user profile comments intact
+     (home_feed_hide_home_feed) */
+  body:not(:has(
+    #subreddit-right-rail__partial,
+    shreddit-comment-tree,
+    [pagetype="post_detail"],
+    [pagetype*="search"],
+    [data-testid="search-post-with-content-preview"]
+  )) shreddit-feed:not(:has(shreddit-profile-comment)),
+  body:not(.comments-page):not(.search-page):not(.profile-page):has([data-context="listing"]):not(:has(.pagename.redditname)) #siteTable {
+    display: none !important;
+  }
+
+  /* 2. Related / recommended posts injected into feeds (home_feed_hide_related_posts) */
+  shreddit-feed shreddit-post:has(#-post-rtjson-content),
+  shreddit-feed article:has([recommendation-source]),
+  shreddit-feed shreddit-post[recommendation-source] {
+    display: none !important;
+  }
+
+  /* 3. Trending Today carousel on home / popular (hide_trending_today) */
+  #TrendingPostsContainer,
+  trending-gallery-carousel,
+  search-dynamic-id-cache-controller[search-telemetry-source="popular_carousel"] {
+    display: none !important;
+  }
+
+  /* 4. Right sidebar: Reddit Premium promo box on Old Reddit (rightBar_hide_reddit_premium_box) */
+  .side .spacer:has(> .premium-banner-outer) {
+    display: none !important;
+  }
+
+  /* 5. Right sidebar: Recent Posts box (rightBar_hide_recent_posts_box) */
+  #right-sidebar-container recent-posts {
+    display: none !important;
+  }
+
+  /* 6. Right sidebar: Popular Communities box (rightBar_hide_hide_block_popular_communities) */
+  #right-sidebar-container div:has(> #popular-communities-list) {
+    display: none !important;
+  }
+
+  /* 7. Subreddit feed — scoped to shreddit-feed & community highlights (instead of SocialFocus's
+     broad `main > div:has(shreddit-post)` and leaked mobile `main > div`) and explicitly guarded
+     against direct post detail pages and search pages (subreddit_hide_subreddit_feed) */
+  body:has(#subreddit-right-rail__partial):not(:has(
+    shreddit-comment-tree,
+    shreddit-async-loader[bundlename="comment_body_header"],
+    comment-composer-host,
+    shreddit-post[view-context="CommentsPage"],
+    [pagetype="post_detail"],
+    [pagetype*="search"],
+    [data-testid="search-post-with-content-preview"]
+  )) main > div:has(shreddit-feed),
+  body:has(#subreddit-right-rail__partial):not(:has(
+    shreddit-comment-tree,
+    shreddit-async-loader[bundlename="comment_body_header"],
+    comment-composer-host,
+    shreddit-post[view-context="CommentsPage"],
+    [pagetype="post_detail"],
+    [pagetype*="search"],
+    [data-testid="search-post-with-content-preview"]
+  )) shreddit-feed,
+  body:has(#subreddit-right-rail__partial):not(:has(
+    shreddit-comment-tree,
+    shreddit-async-loader[bundlename="comment_body_header"],
+    comment-composer-host,
+    shreddit-post[view-context="CommentsPage"],
+    [pagetype="post_detail"],
+    [pagetype*="search"],
+    [data-testid="search-post-with-content-preview"]
+  )) community-highlight-carousel,
+  body:not(.comments-page):not(.search-page):has([data-context="listing"]):has(.pagename.redditname) #siteTable {
+    display: none !important;
+  }
+
+  /* 8. Subreddit masthead 'Create a Post' button — scoped outside the global <header>
+     so the top navbar remains intact (subreddit_hide_create_post_button) */
+  body:has(#subreddit-right-rail__partial) .grid-container create-post-entry-point-wrapper:has(> faceplate-tracker[noun="create_post"]),
+  body:has(#subreddit-right-rail__partial) create-post-entry-point-wrapper:has(> faceplate-tracker[noun="create_post"] a[class*="button-bordered"]) {
+    display: none !important;
+  }
+
+  /* 9. Subreddit header buttons (Join / bell / overflow) and trailing margin cleanup
+     (subreddit_hide_header_buttons) */
+  shreddit-subreddit-header-buttons {
+    display: none !important;
+  }
+
+  body:has(#subreddit-right-rail__partial) .grid-container span:has(> create-post-entry-point-wrapper) {
+    margin-right: 0 !important;
+  }
+
+  /* 10. Subreddit right sidebar: Filter by flair box + divider (subreddit_rightBar_hide_flair_box) */
+  #subreddit-right-rail__partial .text-neutral-content-weak:has(a[href*="flair_name"]),
+  #subreddit-right-rail__partial .text-neutral-content-weak:has(a[href*="flair_name"]) + hr {
+    display: none !important;
+  }
+
+  /* 11. Subreddit right sidebar: Rules box + divider (subreddit_rightBar_hide_rules_box) */
+  #subreddit-right-rail__partial .text-neutral-content-weak:has([noun="rules"]),
+  #subreddit-right-rail__partial .text-neutral-content-weak:has([noun="rules"]) + hr {
+    display: none !important;
+  }
+
+  /* 12. Subreddit right sidebar: Moderators box + divider (subreddit_rightBar_hide_moderators_box) */
+  #subreddit-right-rail__partial .text-neutral-content-weak:has(a[href*="message/compose"]),
+  #subreddit-right-rail__partial .text-neutral-content-weak:has(a[href*="moderators/"]),
+  #subreddit-right-rail__partial .text-neutral-content-weak:has(a[href*="moderators/"]) + hr {
+    display: none !important;
+  }
+
+  /* 13. Left navigation sidebar and grid track collapse (leftSidebar_hide_left_sidebar) */
+  flex-left-nav-container {
+    display: none !important;
+  }
+
+  .grid-container:not(.grid-full) {
+    --flex-nav-width: 32px !important;
+  }
+}

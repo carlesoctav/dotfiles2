@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch KDE Plasma wallpaper config for Matugen updates
+PartOf=graphical-session.target
+
+[Path]
+PathChanged=%h/.config/plasma-org.kde.plasma.desktop-appletsrc
+
+[Install]
+WantedBy=graphical-session.target

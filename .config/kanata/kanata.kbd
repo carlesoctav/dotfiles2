@@ -1,0 +1,52 @@
+;; Kanata SpaceFN config matching touchcursor-linux/src/mapper.c behavior.
+;;
+;; - Unmapped non-modifier keys resolve Space as an immediate tap (zero typing lag).
+;; - Modifiers (Shift/Ctrl/Alt/Meta) stay neutral so Space+Shift+HJKL / Space+Ctrl+HL work.
+;; - Mapped nav keys resolve via release order (tap-hold-release-keys):
+;;     Space down -> j down -> j up -> Space up  => Down (instant, even < 200ms)
+;;     Space down -> j down -> Space up -> j up  => " j" (normal fast rollover)
+;;     Hold Space + j past 200ms                 => continuous Down auto-repeat
+
+(defcfg
+  process-unmapped-keys yes
+  linux-continue-if-no-devs-found yes
+)
+
+(defsrc
+  1 2 3 4 5 6 7 8 9 0 - =
+  q y u o p
+  h j k l
+  n m
+  spc
+)
+
+(defvar
+  tap-timeout 0
+  hold-timeout 200
+  early-tap-keys (
+    w e r t i
+    a s d f g
+    z x c v b
+    grv bspc tab [ ] \ ; ' ret , . /
+  )
+)
+
+(defalias
+  spc-nav (tap-hold-release-keys $tap-timeout $hold-timeout spc (layer-while-held nav) $early-tap-keys)
+)
+
+(deflayer base
+  _ _ _ _ _ _ _ _ _ _ _ _
+  _ _ _ _ _
+  _ _ _ _
+  _ _
+  @spc-nav
+)
+
+(deflayer nav
+  f1 f2 f3 f4 f5 f6 f7 f8 f9 f10 f11 f12
+  esc pgup home end bspc
+  left down up right
+  pgdn del
+  _
+)

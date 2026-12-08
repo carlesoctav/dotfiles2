@@ -1,0 +1,20 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Carles Octav"
+            }
+        ],
+        "Category": "Graphics",
+        "Description": "Fast wallpaper switcher for KDE Plasma 6",
+        "Icon": "preferences-desktop-wallpaper",
+        "Id": "org.carlesoctav.wallpaper",
+        "License": "GPL-3.0",
+        "Name": "Wallpaper Switcher",
+        "Version": "1.0.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-NotificationArea": true,
+    "X-Plasma-NotificationAreaCategory": "ApplicationStatus"
+}

@@ -1,0 +1,188 @@
+/* Managed by dotfiles2/zenmode2.sh — YouTube distraction-free rules (replaces SocialFocus) */
+@-moz-document domain("youtube.com"), domain("youtu.be") {
+  /* 1. Hide Video Page Sidebar (socialFocus_youtube_hide_video_page_sidebar) */
+  ytd-watch-flexy[flexy][is-two-columns_]:not([fullscreen]):not([theater]) {
+    --ytd-watch-flexy-max-player-width: calc(
+      var(--ytd-watch-flexy-chat-max-height) * var(--ytd-watch-flexy-width-ratio) / var(--ytd-watch-flexy-height-ratio)
+    ) !important;
+  }
+
+  ytd-watch-flexy #secondary {
+    display: none !important;
+  }
+
+  /* 2. Hide Suggestions on Video Page (socialFocus_youtube_hide_related_videos) */
+  ytd-watch-next-secondary-results-renderer {
+    display: none !important;
+  }
+
+  /* 3. Hide Shorts (socialFocus_youtube_hide_shorts + shorts.js channel tab) */
+  ytd-reel-shelf-renderer,
+  ytd-rich-shelf-renderer[is-shorts],
+  ytd-browse[page-subtype="home"] ytd-rich-grid-renderer ytd-rich-section-renderer:has(a[href*="/shorts/"]),
+  ytd-browse[page-subtype="home"] ytd-rich-item-renderer:has(a[href*="/shorts/"]),
+  #container.ytd-search ytd-video-renderer:has(a.yt-simple-endpoint[href*="/shorts/"]),
+  #container.ytd-search grid-shelf-view-model:has(a[href*="/shorts/"]),
+  #related ytd-compact-video-renderer:has(a#thumbnail[href*="/shorts/"]),
+  ytd-browse[page-subtype="subscriptions"] ytd-rich-section-renderer:has(a[href*="/shorts/"]),
+  ytd-browse[page-subtype="subscriptions"] ytd-rich-item-renderer:has(a[href*="/shorts/"]),
+  ytd-browse[page-subtype="subscriptions"] ytd-item-section-renderer:not(:first-child):has(a[href*="/shorts/"]):has(ytd-expanded-shelf-contents-renderer),
+  ytd-browse[page-subtype="subscriptions"] ytd-item-section-renderer:has(a[href*="/shorts/"]):has(ytd-expanded-shelf-contents-renderer) ytd-expanded-shelf-contents-renderer,
+  ytd-browse[page-subtype="subscriptions"] ytd-item-section-renderer:has(a[href*="/shorts/"]):has(ytd-expanded-shelf-contents-renderer) #title-container h2,
+  tp-yt-app-drawer#guide[role="navigation"] ytd-guide-entry-renderer:has(a[title="Shorts"]),
+  tp-yt-app-drawer#guide[role="navigation"] a[title="Shorts"],
+  ytd-mini-guide-renderer[role="navigation"] ytd-mini-guide-entry-renderer:has(a[title="Shorts"]),
+  ytd-mini-guide-renderer[role="navigation"] a[title="Shorts"],
+  ytd-search-header-renderer yt-chip-cloud-chip-renderer:nth-child(2),
+  ytd-search-header-renderer yt-chip-cloud-chip-renderer:has([title="Shorts"], [aria-label="Shorts"]),
+  ytd-browse[page-subtype="channels"] ytd-rich-item-renderer:has(a[href*="/shorts/"]),
+  ytd-browse[page-subtype="channels"] yt-tab-group-shape yt-tab-shape[tab-title="Shorts" i] {
+    display: none !important;
+  }
+
+  /* 4. Hide Comments (socialFocus_youtube_hide_comments) */
+  ytd-comments#comments,
+  #comment-teaser {
+    display: none !important;
+  }
+
+  /* 5. Hide Explore section in left sidebar (socialFocus_youtube_hide_explore) */
+  tp-yt-app-drawer#guide[role="navigation"] #sections ytd-guide-section-renderer:not(:has(a[href="/feed/channels"])):has(
+    a[href="/gaming"],
+    a[href="/feed/trending"],
+    a[href="/feed/explore"],
+    a[href="/podcasts"],
+    a[href="/playables"],
+    a[href="/channel/UC-9-kyTW8ZkZNDHQJ6FgpwQ"],
+    a[href="/channel/UC4R8DWoMoI7CAwX8_LjQHig"]
+  ),
+  tp-yt-app-drawer#guide[role="navigation"] #sections ytd-guide-section-renderer:not(:has(a[href="/feed/channels"])):not(:has(ytd-guide-collapsible-section-entry-renderer)):has(a[href*="/channel/"]) {
+    display: none !important;
+  }
+
+  /* 6. Hide Video Endscreen (socialFocus_youtube_hide_video_endscreen) */
+  .html5-video-player .html5-endscreen.videowall-endscreen,
+  .ytp-ce-element.ytp-ce-element,
+  .ytp-fullscreen-grid-main-content:has(.ytp-modern-videowall-still) {
+    display: none !important;
+  }
+
+  /* 7. Hide Thumbnails & collapse empty thumbnail containers (socialFocus_youtube_hide_thumbnails) */
+  #video-preview,
+  ytd-thumbnail-overlay-loading-preview-renderer[is-preview-loading],
+  ytd-hero-playlist-thumbnail-renderer,
+  yt-collections-stack,
+  yt-collection-thumbnail-view-model,
+  yt-thumbnail-view-model,
+  yt-lockup-view-model a:has(> yt-thumbnail-view-model),
+  yt-lockup-view-model a:has(> yt-collection-thumbnail-view-model),
+  ytd-playlist-thumbnail #playlist-thumbnails,
+  ytd-thumbnail-overlay-resume-playback-renderer,
+  #mouseover-overlay.ytd-thumbnail,
+  #hover-overlays:is(.ytd-thumbnail, .ytd-playlist-thumbnail),
+  ytd-thumbnail yt-image,
+  ytd-playlist-panel-video-renderer #index-container,
+  ytd-ad-slot-renderer #media-container,
+  ytd-ad-slot-renderer #thumbnail-container,
+  ytd-ad-slot-renderer #text-image-container {
+    display: none !important;
+  }
+
+  ytd-playlist-thumbnail {
+    height: inherit !important;
+  }
+
+  ytd-thumbnail {
+    max-width: inherit !important;
+    min-width: inherit !important;
+    height: inherit !important;
+    width: inherit !important;
+  }
+
+  #overlays.ytd-thumbnail,
+  #dismissible:is(
+    .ytd-video-renderer,
+    .ytd-compact-video-renderer,
+    .ytd-rich-grid-media,
+    .ytd-grid-video-renderer,
+    .ytd-radio-renderer,
+    .ytd-playlist-renderer
+  ) {
+    display: block !important;
+  }
+
+  ytd-compact-radio-renderer[collections] .details.ytd-compact-radio-renderer {
+    margin-left: 0px !important;
+  }
+
+  ytd-thumbnail-overlay-bottom-panel-renderer {
+    justify-content: start !important;
+    height: inherit !important;
+    margin-bottom: 0px !important;
+    background: none !important;
+  }
+
+  ytd-thumbnail #thumbnail,
+  ytd-thumbnail#thumbnail,
+  ytd-thumbnail-overlay-bottom-panel-renderer,
+  ytd-thumbnail-overlay-time-status-renderer {
+    position: static !important;
+  }
+
+  ytd-thumbnail-overlay-bottom-panel-renderer yt-icon {
+    margin-left: 0px !important;
+  }
+
+  #thumbnail-container.ytd-playlist-panel-video-renderer {
+    height: inherit !important;
+    width: inherit !important;
+    overflow: inherit !important;
+    margin-left: 0px !important;
+  }
+
+  #thumbnail-container.ytd-playlist-panel-video-renderer > ytd-thumbnail.ytd-playlist-panel-video-renderer {
+    position: static !important;
+    transform: inherit !important;
+  }
+
+  #container.ytd-playlist-panel-video-renderer,
+  #container.ytd-playlist-video-renderer {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  #meta.ytd-playlist-panel-video-renderer {
+    padding: 0px !important;
+  }
+
+  ytd-playlist-panel-video-renderer {
+    padding: 16px !important;
+  }
+
+  #overlays.ytd-thumbnail ytd-thumbnail-overlay-time-status-renderer,
+  .thumbnail-overlay-badge-shape.ytd-thumbnail-overlay-time-status-renderer {
+    margin: 0px !important;
+  }
+
+  ytd-thumbnail::before,
+  ytd-playlist-thumbnail::before,
+  .thumbnail-overlay-badge-shape.ytd-thumbnail-overlay-time-status-renderer badge-shape {
+    padding: 0px !important;
+    background: none !important;
+  }
+
+  ytd-watch-next-secondary-results-renderer ytd-compact-video-renderer {
+    margin-bottom: 20px !important;
+  }
+
+  /* 8. Hide Banner Ads & Feed Nudges (socialFocus_youtube_hide_banner_ads) */
+  ytd-ad-slot-renderer,
+  ytd-banner-promo-renderer,
+  ytd-player-legacy-desktop-watch-ads-renderer,
+  ytd-feed-nudge-renderer,
+  ytd-rich-item-renderer:has(ytd-ad-slot-renderer),
+  ytd-engagement-panel-section-list-renderer:has(ytd-ads-engagement-panel-content-renderer),
+  ytd-statement-banner-renderer {
+    display: none !important;
+  }
+}
