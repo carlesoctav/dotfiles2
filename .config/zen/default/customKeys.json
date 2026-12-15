@@ -23,5 +23,7 @@
     "modifiers": "accel",
     "key": "K"
   },
-  "zen-compact-mode-show-sidebar": {}
+  "zen-compact-mode-show-sidebar": {},
+  "goBackKb2": {},
+  "goForwardKb2": {}
 }

@@ -1,5 +1,5 @@
 /* Managed by dotfiles2/zenmode2.sh — LinkedIn distraction-free rules (replaces SocialFocus) */
-/* Explicitly preserved: Jobs button, Messaging button, Me button, Messaging popup (aside#msg-overlay), and profiles */
+/* Explicitly preserved: My Network button, Jobs button, Messaging button, Me button, Messaging popup (aside#msg-overlay), and profiles */
 @-moz-document domain("linkedin.com") {
   /* 1. Gray mode (socialFocus_linkedin_gray_mode) */
   html {
@@ -42,20 +42,15 @@
     display: none !important;
   }
 
-  /* 5. Header navigation: hide Home, My Network, Notifications & For Business */
+  /* 5. Header navigation: hide Home, Notifications & For Business */
   /* Supports live 2026 SDUI (header nav), older SDUI (primaryNavLinksComponentRef), and legacy Ember (.global-nav__nav) shells */
-  /* Keeps Jobs, Messaging, and Me buttons visible */
+  /* Keeps My Network, Jobs, Messaging, and Me buttons visible */
   /* socialFocus_linkedin_header_hide_button_home */
   header nav li:has(> button svg#house-fill-medium, > button svg#house-outline-medium, > button[aria-label^="Home"], > a[href*="/feed"]),
   [componentkey="primaryNavLinksComponentRef"] li:has(> button #home-medium),
   [componentkey="primaryNavLinksComponentRef"] li:has(> [data-view-name="navigation-homepage"]),
   [componentkey="primaryNavLinksComponentRef"] li:has(> a[href*="/feed"]),
   .global-nav__nav li:has(> a[href*="/feed"]),
-  /* socialFocus_linkedin_header_hide_button_my_network */
-  header nav li:has(> a[href*="/mynetwork"], > button svg#people-two-outline-medium, > button svg#people-two-fill-medium),
-  [componentkey="primaryNavLinksComponentRef"] li:has(> [data-view-name="navigation-mynetwork"]),
-  [componentkey="primaryNavLinksComponentRef"] li:has(> a[href*="/mynetwork"]),
-  .global-nav__nav li:has(> a[href*="/mynetwork"]),
   /* socialFocus_linkedin_header_hide_button_notifications */
   header nav li:has(> a[href*="/notifications"], > button svg#bell-outline-medium, > button svg#bell-fill-medium),
   [componentkey="primaryNavLinksComponentRef"] li:has(> [data-view-name="navigation-notifications"]),
