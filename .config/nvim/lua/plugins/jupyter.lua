@@ -1,4 +1,4 @@
--- Jupyter notebooks: vim-slime (run code in tmux pane) + jupytext (ipynb <-> py:percent) + otter (LSP in docs).
+-- Jupyter & interactive REPL: jet.nvim + jet.ipy, jupytext (ipynb <-> py:percent), otter (LSP in docs).
 -- Python side lives in ~/.config/nvim/.venv (python3_host_prog in init.lua):
 -- ipykernel (the `nvim` kernel), jupytext (conversion).
 
@@ -135,7 +135,7 @@ local function current_cell_info(bufnr)
     return nil, nil, cells
 end
 
---- Return `(top, bottom)` 1-indexed body line range for vim-slime.
+--- Return `(top, bottom)` 1-indexed body line range for the current cell.
 --- Falls back to the full buffer (or header region) when no `# %%` cell contains cursor.
 local function current_cell()
     local cell, _, cells = current_cell_info(0)
@@ -465,209 +465,7 @@ local function select_cell_textobj(around)
     vim.api.nvim_win_set_cursor(0, { e, 0 })
 end
 
--- Project `.venv` kernel detection & automatic registration -----------------------
-local function sanitize_kernel_name(raw)
-    local s = (raw or "project"):lower():gsub("[^a-z0-9_%-]", "-"):gsub("%-+", "-"):gsub("^%-+", ""):gsub("%-+$", "")
-    return s ~= "" and s or "project"
-end
-
---- Detect a project `.venv` / `venv` Python interpreter for `bufnr`.
----@param bufnr? integer
----@return string|nil venv_py, string|nil project_name
-local function find_project_venv(bufnr)
-    bufnr = bufnr or 0
-    local env_venv = vim.env.VIRTUAL_ENV
-    if env_venv and env_venv ~= "" then
-        local py = vim.fs.normalize(env_venv) .. "/bin/python"
-        if vim.fn.executable(py) == 1 then
-            local parent = vim.fs.dirname(vim.fs.normalize(env_venv))
-            return py, sanitize_kernel_name(vim.fs.basename(parent))
-        end
-    end
-
-    local bufname = vim.api.nvim_buf_is_valid(bufnr) and vim.api.nvim_buf_get_name(bufnr) or ""
-    local start_dir = (bufname ~= "" and vim.fs.dirname(bufname)) or vim.fn.getcwd()
-    local found = vim.fs.find({ ".venv", "venv" }, {
-        path = start_dir,
-        upward = true,
-        type = "directory",
-    })
-    for _, venv_dir in ipairs(found) do
-        local py = vim.fs.normalize(venv_dir) .. "/bin/python"
-        if vim.fn.executable(py) == 1 then
-            local parent = vim.fs.dirname(vim.fs.normalize(venv_dir))
-            return py, sanitize_kernel_name(vim.fs.basename(parent))
-        end
-    end
-    return nil, nil
-end
-
-local function kernelspec_matches_python(kernel_name, venv_py)
-    local kjson = vim.fn.expand("~/.local/share/jupyter/kernels/" .. kernel_name .. "/kernel.json")
-    if vim.fn.filereadable(kjson) ~= 1 then
-        return false
-    end
-    local ok_read, lines = pcall(vim.fn.readfile, kjson)
-    if not ok_read or not lines then
-        return false
-    end
-    local ok_dec, data = pcall(vim.json.decode, table.concat(lines, "\n"))
-    if not ok_dec or type(data) ~= "table" or type(data.argv) ~= "table" or type(data.argv[1]) ~= "string" then
-        return false
-    end
-    local spec_py = vim.fs.normalize(data.argv[1])
-    local target_py = vim.fs.normalize(venv_py)
-    if spec_py == target_py then
-        return true
-    end
-    local r1 = vim.uv.fs_realpath(spec_py)
-    local r2 = vim.uv.fs_realpath(target_py)
-    return r1 ~= nil and r1 == r2
-end
-
---- Ensure `ipykernel` is installed in `venv_py` and registered as `venv-<project>`.
----@param venv_py string
----@param project_name string
----@param cb fun(err: string|nil, kernel_name: string|nil)
-local function ensure_venv_kernel(venv_py, project_name, cb)
-    local kernel_name = "venv-" .. project_name
-    local display_name = project_name .. " (.venv)"
-    local spec_ok = kernelspec_matches_python(kernel_name, venv_py)
-
-    local function register_kernel()
-        vim.system(
-            { venv_py, "-m", "ipykernel", "install", "--user", "--name", kernel_name, "--display-name", display_name },
-            { text = true },
-            function(res)
-                vim.schedule(function()
-                    if res.code == 0 then
-                        cb(nil, kernel_name)
-                    else
-                        cb(res.stderr ~= "" and res.stderr or ("ipykernel install failed (exit " .. res.code .. ")"), nil)
-                    end
-                end)
-            end
-        )
-    end
-
-    vim.system({ venv_py, "-c", "import ipykernel" }, { text = true }, function(check)
-        if check.code == 0 then
-            if spec_ok then
-                vim.schedule(function()
-                    cb(nil, kernel_name)
-                end)
-            else
-                register_kernel()
-            end
-            return
-        end
-
-        vim.schedule(function()
-            vim.notify("jupyter: installing ipykernel into " .. project_name .. "/.venv...", vim.log.levels.INFO)
-        end)
-        local install_cmd
-        if vim.fn.executable("uv") == 1 then
-            install_cmd = { "uv", "pip", "install", "--python", venv_py, "ipykernel" }
-        else
-            install_cmd = { venv_py, "-m", "pip", "install", "ipykernel" }
-        end
-        vim.system(install_cmd, { text = true }, function(inst)
-            if inst.code == 0 then
-                register_kernel()
-            else
-                vim.schedule(function()
-                    cb(inst.stderr ~= "" and inst.stderr or ("failed to install ipykernel (exit " .. inst.code .. ")"), nil)
-                end)
-            end
-        end)
-    end)
-end
-
--- Expose helpers for testing/introspection
-_G._jupyter_venv_helpers = {
-    find_project_venv = find_project_venv,
-    ensure_venv_kernel = ensure_venv_kernel,
-}
-
--- Cell runners: Molten (with auto `.venv` init) + explicit vim-slime fallback -----
-local function molten_active()
-    if vim.fn.exists(":MoltenInit") ~= 2 then
-        return false
-    end
-    local ok, kernels = pcall(vim.fn.MoltenRunningKernels, true)
-    return ok and type(kernels) == "table" and #kernels > 0
-end
-
-local init_inflight = {}
-
-local function launch_molten_kernel(bufnr, kernel_name, cb)
-    if not vim.api.nvim_buf_is_valid(bufnr) then
-        if cb then
-            cb("buffer closed", nil)
-        end
-        return
-    end
-    if cb then
-        vim.api.nvim_create_autocmd("User", {
-            group = group,
-            pattern = "MoltenKernelReady",
-            once = true,
-            callback = function()
-                vim.schedule(function()
-                    cb(nil, kernel_name)
-                end)
-            end,
-        })
-    end
-    vim.api.nvim_buf_call(bufnr, function()
-        vim.cmd("MoltenInit " .. kernel_name)
-    end)
-end
-
---- Initialize Molten using the detected project `.venv` kernel (or fallback/picker).
----@param bufnr integer
----@param opts? { fallback_kernel?: string }
----@param cb? fun(err: string|nil, kernel_name: string|nil)
-local function molten_init_venv(bufnr, opts, cb)
-    bufnr = (bufnr and bufnr ~= 0) and bufnr or vim.api.nvim_get_current_buf()
-    opts = opts or {}
-    if init_inflight[bufnr] then
-        return
-    end
-
-    local venv_py, project_name = find_project_venv(bufnr)
-    if venv_py and project_name then
-        init_inflight[bufnr] = true
-        ensure_venv_kernel(venv_py, project_name, function(err, kernel_name)
-            init_inflight[bufnr] = nil
-            if err or not kernel_name then
-                vim.notify("jupyter: .venv kernel setup failed: " .. tostring(err), vim.log.levels.WARN)
-                if opts.fallback_kernel and vim.api.nvim_buf_is_valid(bufnr) then
-                    launch_molten_kernel(bufnr, opts.fallback_kernel, cb)
-                elseif cb then
-                    cb(err, nil)
-                end
-                return
-            end
-            vim.notify("jupyter: starting Molten (" .. kernel_name .. ")...", vim.log.levels.INFO)
-            launch_molten_kernel(bufnr, kernel_name, cb)
-        end)
-    elseif opts.fallback_kernel then
-        launch_molten_kernel(bufnr, opts.fallback_kernel, cb)
-    else
-        vim.api.nvim_buf_call(bufnr, function()
-            vim.cmd("MoltenInit")
-        end)
-        if cb then
-            cb(nil, nil)
-        end
-    end
-end
-
-vim.api.nvim_create_user_command("MoltenInitVenv", function()
-    molten_init_venv(0)
-end, { desc = "molten: init kernel from project .venv (or picker)" })
-
+-- Cell runners (Jet) --------------------------------------------------------------
 local function trim_cell_range(top, bottom)
     local lines = vim.api.nvim_buf_get_lines(0, top - 1, bottom, false)
     local s, e = 1, #lines
@@ -683,56 +481,43 @@ local function trim_cell_range(top, bottom)
     return top + s - 1, top + e - 1
 end
 
-local function eval_molten_range(bufnr, t, b)
-    if not vim.api.nvim_buf_is_valid(bufnr) then
+local function send_lines_to_jet(bufnr, t, b)
+    local ft = vim.bo[bufnr].filetype
+    local lines = vim.api.nvim_buf_get_lines(bufnr, t - 1, b, false)
+    local code = table.concat(lines, "\n")
+    if code:match("^%s*$") then
         return
     end
-    vim.api.nvim_buf_call(bufnr, function()
-        vim.fn.MoltenEvaluateRange(t, b)
+    require("jet.api").get_kernel({ filetype = ft }, function(k)
+        k:send_repl(code)
     end)
 end
 
-local function run_cell(opts)
-    opts = opts or {}
+local function run_cell()
     local bufnr = vim.api.nvim_get_current_buf()
     local top, bottom = current_cell()
     if not top or not bottom then
         return
     end
-    if molten_active() then
-        local t, b = trim_cell_range(top, bottom)
-        if not t or not b then
-            return
-        end
-        vim.fn.MoltenEvaluateRange(t, b)
-    elseif opts.auto_molten and vim.fn.exists(":MoltenInit") == 2 then
-        local t, b = trim_cell_range(top, bottom)
-        if not t or not b then
-            return
-        end
-        molten_init_venv(bufnr, { fallback_kernel = "nvim" }, function(err)
-            if not err then
-                eval_molten_range(bufnr, t, b)
-            end
-        end)
-    else
-        vim.cmd(string.format("%d,%dSlimeSend", top, bottom))
+    local t, b = trim_cell_range(top, bottom)
+    if not t or not b then
+        return
     end
+    send_lines_to_jet(bufnr, t, b)
 end
 
 local function run_visual()
     local esc = vim.api.nvim_replace_termcodes("<Esc>", true, false, true)
     vim.api.nvim_feedkeys(esc, "nx", false)
-    if molten_active() then
-        vim.cmd("MoltenEvaluateVisual")
-    else
-        vim.cmd("'<,'>SlimeSend")
-    end
+    local bufnr = vim.api.nvim_get_current_buf()
+    local s = vim.fn.line("'<")
+    local e = vim.fn.line("'>")
+    send_lines_to_jet(bufnr, s, e)
     vim.cmd("normal! gv")
 end
 
-local function run_cell_next(from_insert, opts)
-    run_cell(opts)
+local function run_cell_next(from_insert)
+    run_cell()
     local cell, idx, cells = current_cell_info(0)
     if cell then
         if idx < #cells then
@@ -754,35 +539,6 @@ local function run_cell_next(from_insert, opts)
     end
 end
 
-local function run_cell_insert_below(from_insert, opts)
-    run_cell(opts)
-    insert_cell_below("# %%", from_insert)
-end
-
-local function molten_set_auto_open(enabled)
-    vim.g.molten_auto_open_output = enabled
-    if vim.fn.exists(":MoltenInit") == 2 then
-        pcall(vim.fn.MoltenUpdateOption, "auto_open_output", enabled)
-    end
-end
-
-local function molten_enter_output()
-    pcall(vim.cmd, "MoltenShowOutput")
-    pcall(vim.cmd, "noautocmd MoltenEnterOutput")
-end
-
-local function molten_toggle_auto_open()
-    local next_val = not vim.g.molten_auto_open_output
-    molten_set_auto_open(next_val)
-    if next_val then
-        pcall(vim.cmd, "MoltenShowOutput")
-        vim.notify("Molten: auto-open output ON", vim.log.levels.INFO)
-    else
-        pcall(vim.cmd, "MoltenHideOutput")
-        vim.notify("Molten: auto-open output OFF", vim.log.levels.INFO)
-    end
-end
-
 -- Cell keymaps & rendering autocmds in *.ipynb buffers ----------------------------
 vim.api.nvim_create_autocmd({ "BufReadPost", "BufEnter" }, {
     group = group,
@@ -793,69 +549,16 @@ vim.api.nvim_create_autocmd({ "BufReadPost", "BufEnter" }, {
             vim.keymap.set(mode, lhs, rhs, { buffer = buf, silent = true, desc = desc })
         end
 
-        -- OG Jupyter run trio (Normal + Insert; auto-inits Molten with `.venv` or `nvim`)
-        local auto_opts = { auto_molten = true }
-        map("n", "<C-CR>", function()
-            run_cell(auto_opts)
-        end, "jupyter: run cell (auto-init molten)")
-        map("i", "<C-CR>", function()
-            run_cell(auto_opts)
-        end, "jupyter: run cell (auto-init molten)")
+        -- Run cell / selection (Ctrl+Enter, Shift+Enter)
+        map("n", "<C-CR>", run_cell, "jupyter: run cell (jet)")
+        map("i", "<C-CR>", run_cell, "jupyter: run cell (jet)")
+        map("v", "<C-CR>", run_visual, "jupyter: run selection (jet)")
         map("n", "<S-CR>", function()
-            run_cell_next(false, auto_opts)
+            run_cell_next(false)
         end, "jupyter: run cell and go to next (or insert below)")
         map("i", "<S-CR>", function()
-            run_cell_next(true, auto_opts)
+            run_cell_next(true)
         end, "jupyter: run cell and go to next (or insert below)")
-        map("n", "<M-CR>", function()
-            run_cell_insert_below(false, auto_opts)
-        end, "jupyter: run cell and insert cell below")
-        map("i", "<M-CR>", function()
-            run_cell_insert_below(true, auto_opts)
-        end, "jupyter: run cell and insert cell below")
-        map("v", "<C-CR>", run_visual, "jupyter: run selection (molten/slime)")
-
-        -- F-keys: plain sequences every terminal passes through, no protocol needed
-        map("n", "<F5>", function()
-            run_cell(auto_opts)
-        end, "jupyter: run cell (auto-init molten)")
-        map("n", "<S-F5>", function()
-            run_cell_next(false, auto_opts)
-        end, "jupyter: run cell and go to next (or insert below)")
-        map("n", "<M-F5>", function()
-            run_cell_insert_below(false, auto_opts)
-        end, "jupyter: run cell and insert cell below")
-        map("v", "<F5>", run_visual, "jupyter: run selection (molten/slime)")
-
-        -- Explicit slime/molten runners + slime config (stays on slime if molten not init)
-        map("n", "<localleader>r", function()
-            run_cell()
-        end, "jupyter: run cell (molten if active, else slime)")
-        map("n", "<localleader>E", function()
-            run_cell_next(false)
-        end, "jupyter: run cell and go to next (molten if active, else slime)")
-        map("v", "<localleader>r", run_visual, "jupyter: run selection (molten/slime)")
-        map("n", "<localleader>rl", function()
-            if molten_active() then
-                vim.cmd("MoltenEvaluateLine")
-            else
-                vim.cmd(".SlimeSend")
-            end
-        end, "jupyter: run current line (molten/slime)")
-        map("n", "<localleader>s", "<cmd>SlimeConfig<CR>", "slime: configure target tmux pane")
-
-        -- Molten inline kernel controls
-        map("n", "<leader>mi", function()
-            molten_init_venv(buf)
-        end, "molten: init kernel (auto .venv or picker)")
-        map("n", "<leader>mK", "<cmd>MoltenInit<CR>", "molten: choose kernel manually")
-        map("n", "<leader>mo", molten_enter_output, "molten: open and enter output window")
-        map("n", "<leader>ms", molten_toggle_auto_open, "molten: toggle persistent auto-open output")
-        map("n", "<leader>mr", "<cmd>MoltenReevaluateCell<CR>", "molten: re-evaluate cell")
-        map("n", "<leader>md", "<cmd>MoltenDelete<CR>", "molten: delete cell output")
-        map("n", "<leader>mx", "<cmd>MoltenExportOutput!<CR>", "molten: export outputs to ipynb")
-        map("n", "<leader>mI", "<cmd>MoltenImportOutput<CR>", "molten: import outputs from ipynb")
-        map("n", "<leader>mD", "<cmd>MoltenDeinit<CR>", "molten: deinit kernel")
 
         -- Cell navigation
         map("n", "[1", goto_prev_cell, "jupyter: previous cell")
@@ -878,13 +581,7 @@ vim.api.nvim_create_autocmd({ "BufReadPost", "BufEnter" }, {
         map("n", "<localleader>J", function()
             move_cell(1)
         end, "jupyter: move cell down")
-        map("n", "<M-S-j>", function()
-            move_cell(1)
-        end, "jupyter: move cell down")
         map("n", "<localleader>K", function()
-            move_cell(-1)
-        end, "jupyter: move cell up")
-        map("n", "<M-S-k>", function()
             move_cell(-1)
         end, "jupyter: move cell up")
 
@@ -952,20 +649,6 @@ vim.api.nvim_create_autocmd("FileType", {
 
 return {
     {
-        "jpalardy/vim-slime",
-        ft = { "python", "quarto", "markdown" },
-        init = function()
-            vim.g.slime_target = "tmux"
-            vim.g.slime_bracketed_paste = 1
-            vim.g.slime_default_config = {
-                socket_name = "default",
-                target_pane = "{last}",
-            }
-            vim.g.slime_dont_ask_default = 1
-            vim.g.slime_no_mappings = 1
-        end,
-    },
-    {
         "goerz/jupytext.nvim",
         lazy = false,
         version = "0.2.0",
@@ -981,36 +664,145 @@ return {
         opts = {},
     },
     {
-        "3rd/image.nvim",
-        build = false, -- uses /usr/bin/magick via magick_cli (no luarocks build needed)
+        "folke/snacks.nvim",
+        priority = 1000,
+        lazy = false,
+        init = function()
+            -- tmux `extended-keys always` bypasses snacks' `on$` check, so hint Ghostty explicitly
+            -- (enables both Kitty graphics support AND Unicode placeholders for tmux splits)
+            vim.env.SNACKS_GHOSTTY = "1"
+        end,
         opts = {
-            backend = "kitty", -- Ghostty + tmux (allow-passthrough on)
-            processor = "magick_cli",
-            max_width = 100,
-            max_height = 12,
-            max_height_window_percentage = math.huge,
-            max_width_window_percentage = math.huge,
-            window_overlap_clear_enabled = true,
-            window_overlap_clear_ft_ignore = { "cmp_menu", "cmp_docs", "" },
-            editor_only_render_when_focused = true,
-            tmux_show_only_in_active_window = true,
+            image = { enabled = true },
         },
     },
     {
-        "benlubas/molten-nvim",
-        version = "^1.0.0",
-        dependencies = { "3rd/image.nvim" },
-        build = ":UpdateRemotePlugins",
-        init = function()
-            vim.g.molten_image_provider = "image.nvim"
-            vim.g.molten_image_location = "float"
-            vim.g.molten_auto_image_popup = false
-            vim.g.molten_output_win_max_height = 20
-            vim.g.molten_auto_open_output = true
-            vim.g.molten_virt_text_output = false
-            vim.g.molten_virt_lines_off_by_1 = false
-            vim.g.molten_wrap_output = true
-            vim.g.molten_use_border_highlights = true
+        "wurli/jet.nvim",
+        lazy = false,
+        config = function()
+            require("jet").setup({})
+
+            local api = require("jet.api")
+
+            vim.keymap.set("n", "<leader>jj", "<cmd>Jet<CR>", { desc = "jet: kernel manager UI" })
+            vim.keymap.set("n", "<leader>jp", function()
+                api.get_kernel({ filetype = "python" }, function(k)
+                    k:term_toggle()
+                end)
+            end, { desc = "jet: toggle Python REPL" })
+
+            vim.api.nvim_create_autocmd("BufWinEnter", {
+                group = group,
+                callback = function()
+                    local session_id = vim.b.jet and vim.b.jet.session_id
+                    local k = session_id and api.get_kernel_by_id(session_id)
+                    if k then
+                        vim.keymap.set({ "n", "t" }, "<C-o>", function()
+                            k:img_toggle()
+                        end, { buffer = 0, desc = "jet: toggle image window" })
+
+                        if vim.bo.filetype == "jetimg" then
+                            vim.keymap.set("n", "s", function()
+                                local filename = assert(k.bufs.img.img_file, "No plot currently displayed")
+                                local src = vim.fs.joinpath(k:img_dir(), filename)
+                                local dir = vim.fs.joinpath(vim.fn.getcwd(), "plots")
+                                vim.fn.mkdir(dir, "p")
+                                local dst = vim.fs.joinpath(dir, filename)
+                                assert(vim.uv.fs_copyfile(src, dst))
+                                vim.notify("Saved plot to " .. dst)
+                            end, { buffer = 0, desc = "jet: save current plot" })
+
+                            vim.keymap.set("n", "S", function()
+                                local img_dir = k:img_dir()
+                                local dir = vim.fs.joinpath(vim.fn.getcwd(), "plots", session_id)
+                                vim.fn.mkdir(dir, "p")
+                                local count = 0
+                                for name, ftype in vim.fs.dir(img_dir) do
+                                    if ftype == "file" then
+                                        assert(
+                                            vim.uv.fs_copyfile(
+                                                vim.fs.joinpath(img_dir, name),
+                                                vim.fs.joinpath(dir, name)
+                                            )
+                                        )
+                                        count = count + 1
+                                    end
+                                end
+                                vim.notify(string.format("Saved %d plot(s) to %s", count, dir))
+                            end, { buffer = 0, desc = "jet: save all plots" })
+
+                            vim.keymap.set("n", "y", function()
+                                local filename = assert(k.bufs.img.img_file, "No plot currently displayed")
+                                local src = vim.fs.joinpath(k:img_dir(), filename)
+                                vim.system(
+                                    { "sh", "-c", 'wl-copy --type image/png < "$1"', "_", src },
+                                    {},
+                                    function(res)
+                                        vim.schedule(function()
+                                            assert(res.code == 0, res.stderr)
+                                            vim.notify("Copied plot to clipboard: " .. filename)
+                                        end)
+                                    end
+                                )
+                            end, { buffer = 0, desc = "jet: yank plot to clipboard" })
+                        end
+                    end
+                end,
+            })
+
+            vim.keymap.set(
+                { "n", "x" },
+                "go",
+                api.handle_motion(function(range, filetype)
+                    api.get_kernel({
+                        filetype = filetype,
+                        current = true,
+                        status = { "connected", "connecting" },
+                    }, function(k)
+                        local code = range:code({ comments = false })
+                        if code then
+                            k:send_repl(code)
+                        end
+                    end)
+                end),
+                { desc = "jet: send motion/selection to REPL", expr = true }
+            )
+
+            vim.keymap.set({ "x", "o" }, "ie", function()
+                local expr = api.get_expr()
+                if not expr then
+                    local pos = api.next_expr_boundary({
+                        current_ok = false,
+                        boundary = "start",
+                    })
+                    expr = pos and api.get_expr(pos)
+                end
+                if expr then
+                    expr:textobject()
+                end
+            end, { desc = "jet: inner expression textobject" })
+
+            vim.keymap.set("n", "]e", function()
+                local pos = api.next_expr_boundary({ direction = 1, boundary = "start" })
+                if pos then
+                    vim.fn.cursor(pos:to_cursor())
+                end
+            end, { desc = "jet: next expression" })
+
+            vim.keymap.set("n", "[e", function()
+                local pos = api.next_expr_boundary({ direction = -1, boundary = "start" })
+                if pos then
+                    vim.fn.cursor(pos:to_cursor())
+                end
+            end, { desc = "jet: previous expression" })
+        end,
+    },
+    {
+        "wurli/jet.ipy",
+        lazy = false,
+        dependencies = { "wurli/jet.nvim" },
+        config = function()
+            require("jet.ipy").setup()
         end,
     },
 }

@@ -1,5 +1,7 @@
 return {
 	"Apeiros-46B/qalc.nvim",
+	ft = "qalc",
+	cmd = { "Qalc", "QalcReset", "QalcYank", "QalcSet" },
 	config = function()
 		require("qalc").setup({})
 		-- Disable giant 1,200-way dynamic regexes (qalcUnit/qalcFunction/qalcConstant)

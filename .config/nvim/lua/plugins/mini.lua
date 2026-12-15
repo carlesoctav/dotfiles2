@@ -6,12 +6,25 @@ return {
 			-- Load Material You Base16 palette from ~/.cache/matugen/palette.json (live-reloads on `matugen image`)
 			local cache_dir = vim.fn.expand("~/.cache/matugen")
 			local palette_path = cache_dir .. "/palette.json"
+			local function blend(fg, bg, alpha)
+				local f = tonumber(fg:sub(2), 16)
+				local b = tonumber(bg:sub(2), 16)
+				local r = math.floor((math.floor(f / 65536) % 256) * alpha + (math.floor(b / 65536) % 256) * (1 - alpha) + 0.5)
+				local g = math.floor((math.floor(f / 256) % 256) * alpha + (math.floor(b / 256) % 256) * (1 - alpha) + 0.5)
+				local bl = math.floor((f % 256) * alpha + (b % 256) * (1 - alpha) + 0.5)
+				return string.format("#%02x%02x%02x", r, g, bl)
+			end
 			local function apply_palette()
 				local ok_read, lines = pcall(vim.fn.readfile, palette_path)
 				if not ok_read then return end
 				local ok_json, palette = pcall(vim.json.decode, table.concat(lines, "\n"))
 				if ok_json and type(palette) == "table" then
 					require("mini.base16").setup({ palette = palette })
+					require("transparent").apply(apply_palette)
+					vim.api.nvim_set_hl(0, "DiffAdd", { bg = blend(palette.base0B, palette.base00, 0.22) })
+					vim.api.nvim_set_hl(0, "DiffChange", { bg = blend(palette.base0D, palette.base00, 0.18) })
+					vim.api.nvim_set_hl(0, "DiffDelete", { bg = blend(palette.base08, palette.base00, 0.22) })
+					vim.api.nvim_set_hl(0, "DiffText", { bg = blend(palette.base0A, palette.base00, 0.30) })
 				end
 			end
 			apply_palette()
