@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+nodaemon="true"
+if [[ "${1:-}" == "--daemon" ]]; then
+    nodaemon="false"
+    shift
+fi
+
+host="${1:?usage: sshsync [--daemon] <ssh-host> [local_dir] [remote_dir]}"
+local_dir="$(realpath "${2:-.}")"
+remote_dir="${3:-~/$(basename "$local_dir")}"
+conf="$(mktemp "/tmp/lsyncd-${host}.XXXXXX.conf.lua")"
+
+if [[ "$nodaemon" == "true" ]]; then
+    trap 'rm -f "$conf"' EXIT
+fi
+
+cat > "$conf" <<EOF
+settings {
+    nodaemon = $nodaemon,
+}
+
+sync {
+    default.rsync,
+    source = "$local_dir",
+    target = "$host:$remote_dir",
+    delay = 1,
+    delete = false,
+    exclude = { ".git" },
+    rsync = {
+        archive = true,
+        compress = true,
+        _extra = { "--filter=:- .gitignore" },
+    },
+}
+EOF
+
+exec lsyncd "$conf"
