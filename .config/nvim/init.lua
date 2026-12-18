@@ -15,10 +15,18 @@ vim.g._ts_force_sync_parsing = false
 
 vim.filetype.add {
   extension = {
-    profile = 'sd',
-    sd = 'sd'
+    wl = 'wolfram',
+    wls = 'wolframscript',
   }
 }
+
+vim.api.nvim_create_user_command("R", function(opts)
+  vim.cmd("enew")
+  vim.bo.buftype = "nofile"
+  vim.bo.bufhidden = "wipe"
+  vim.bo.swapfile = false
+  vim.api.nvim_buf_set_lines(0, 0, -1, false, vim.fn.systemlist(opts.args))
+end, { nargs = "+", complete = "shellcmd" })
 
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 if not vim.loop.fs_stat(lazypath) then

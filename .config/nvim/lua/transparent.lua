@@ -14,7 +14,6 @@ local M = {
 		"WinSeparator",
 	},
 	prefixes = {
-		"GitSigns",
 		"DiagnosticSign",
 		"MiniPick",
 	},

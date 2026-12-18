@@ -673,7 +673,10 @@ return {
             vim.env.SNACKS_GHOSTTY = "1"
         end,
         opts = {
-            image = { enabled = true },
+            image = {
+                enabled = true,
+                math = { enabled = false },
+            },
         },
     },
     {
@@ -681,6 +684,7 @@ return {
         lazy = false,
         config = function()
             require("jet").setup({})
+            require("jet.woxi").setup()
 
             local api = require("jet.api")
 

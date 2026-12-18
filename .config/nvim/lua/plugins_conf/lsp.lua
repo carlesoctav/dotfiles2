@@ -200,14 +200,12 @@ vim.lsp.config("*", {
 
 
 
--- vespa lsp
-local schemals_config = {
-	    cmd = { "java", "-jar", "/usr/local/bin/vls.jar" },
-	    filetypes = { "sd" },
-    },
-
-    vim.lsp.enable("schemals")
-vim.lsp.config("schemals", schemals_config)
+vim.lsp.config("woxi", {
+	cmd = { "woxi", "lsp" },
+	filetypes = { "wolfram", "wolframscript" },
+	root_markers = { ".git" },
+})
+vim.lsp.enable("woxi")
 
 require("conform").setup({
 	formatters_by_ft = {
